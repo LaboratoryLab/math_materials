@@ -1,0 +1,40 @@
+# main が新しくなるたびにビルドして、github.io のページを更新する
+# 公開の設定（Settings → Pages → Source: GitHub Actions）がオフの間は、ビルドだけして終わる
+name: 教材を公開
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.event.repository.fork == false
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm run build
+      - run: rm -rf dist/web dist/web-figure # Claude のページ用の版は載せない
+      - name: 公開の設定がオンか確かめる
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/pages" --silent 2>/dev/null; then echo "on=true" >> "$GITHUB_OUTPUT"
+          else echo "on=false" >> "$GITHUB_OUTPUT"; echo "::notice::公開の設定がオフです。Settings → Pages → Source を GitHub Actions にしてください。"; fi
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.pages.outputs.on == 'true'
+        with:
+          path: dist
+      - uses: actions/deploy-pages@v5
+        if: steps.pages.outputs.on == 'true'
