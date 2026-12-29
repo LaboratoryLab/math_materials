@@ -31,6 +31,10 @@ test('段階：P→Q→P の道すじ。Q をもどした点は (x-p, y-q) で�
     const h = m.along(P, go, Q, .25); near(h[0], P[0] + p / 2, '横の途中'); near(h[1], P[1], '高さは同じ'); const k = m.along(P, go, Q, .75); near(k[1], P[1] + q / 2, '縦の途中');
   }
 });
+test('段階：P は左側（a>0 なら第2象限）から出て右へ動き続け、P も Q も枠の外まで出る。出発点の Q は枠の中', () => {
+  for (const a of AS) { const u = m.pick(a); assert.ok(u < 0); near(m.run(a, 0), u, '出発点'); let x = -9; for (let i = 0; i <= 100; i++) { const v = m.run(a, i / 100); assert.ok(v > x); x = v; } assert.ok(Math.abs(a) * x * x - 3 > 9.8, '枠の外');
+    for (const p of PR) for (const q of R) { const T = m.trip(a, p, q, u); assert.ok(Math.abs(T.Q[0]) < 6.4 && Math.abs(T.Q[1]) < 8.6, `枠の中 ${a} ${p} ${q}`); } }
+});
 test('段階：高さが c の2点を刻みで探すと、その真ん中が探索した頂点の x になる', () => {
   for (const a of AS) for (const b of R) { const f = x => a * x * x + b * x, zs = []; for (let i = -64 * 7; i <= 64 * 7; i++) if (Math.abs(f(i / 64)) < 1e-12) zs.push(i / 64); const L = [...new Set(m.level(a, b))].sort((x, y) => x - y); assert.deepEqual(zs.map(v => v + 0), [...L].map(v => v + 0), `a=${a} b=${b}`); near((L[0] + L[L.length - 1]) / 2, top(f, Math.sign(a))[0], '真ん中', 1e-5); }
 });

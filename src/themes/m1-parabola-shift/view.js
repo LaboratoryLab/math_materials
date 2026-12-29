@@ -12,7 +12,7 @@ const LAST = s => pq(s) ? 5 : 3, PT = t => `\\mathrm{${t}}`;
 const STEPS = s => pq(s) ? [
   '$y=ax^2$ のグラフを、右へ $p$、上へ $q$ だけ動かす（負なら左・下）。式はどう変わるか。',
   `グラフの上に点 $${PT('P')}$ をとる。右へ $p$、上へ $q$ だけ動かした点を $${PT('Q')}(x,\\ y)$ とする。`,
-  `$${PT('P')}$ が曲線の上を動くと、$${PT('Q')}$ も同じように動く。$${PT('Q')}$ の通った跡が、移した放物線。`,
+  `$${PT('P')}$ を右へ動かすと、$${PT('Q')}$ もついていく（左へ動かしても同じ）。$${PT('Q')}$ の通った跡が、移した放物線。`,
   `$${PT('Q')}$ から左へ $p$、下へ $q$ もどると $${PT('P')}$。だから $${PT('P')}$ の座標は $(x-p,\\ y-q)$`,
   `$${PT('P')}$ は $y=ax^2$ の上の点だから、$y-q=a(x-p)^2$。つまり $ {y=a(x-p)^2+q}$`,
   'もとの頂点 $(0,\\ 0)$ は $(p,\\ q)$ に移る。これが新しい頂点で、軸は $x=p$'
@@ -34,7 +34,7 @@ MA.define({
   problem: s => pq(s) ? '放物線 $y=ax^2$ を、$x$ 軸方向に $p$、$y$ 軸方向に $q$ だけ平行移動した放物線の方程式と、その頂点を求めよ。' : '二次関数 $y=ax^2+bx+c$ のグラフの軸と頂点を求めよ。',
   vary: s => pq(s) ? '$p$（横の移動）を $-4$ から $4$、$q$（縦の移動）を $-3$ から $3$ まで' : '$b$ と $c$ を、それぞれ $-3$ から $3$ まで',
   params: [
-    { key: 'st', type: 'step', init: 0, ms: 2000, steps: STEPS },
+    { key: 'st', type: 'step', init: 0, ms: (n, s) => pq(s) && n === 2 ? 3600 : 2000, steps: STEPS },
     { key: 'mode', type: 'choice', pick: true, label: '動かす文字', init: 'pq', options: [['pq', '$p,\\ q$'], ['bc', '$b,\\ c$']] },
     { key: 'a', type: 'choice', label: '$a$', init: 1, options: [[-2, '$-2$'], [-1, '$-1$'], [-.5, '$-\\frac12$'], [.5, '$\\frac12$'], [1, '$1$'], [2, '$2$']] },
     { key: 'p', label: '$p$', name: 'p', min: -4, max: 4, step: .5, init: 3, marks: [0], when: pq },
@@ -53,12 +53,13 @@ MA.define({
       g.axes({ y: '', xticks: false, yticks: false, origin: false }).text(0, g.y1, 'y', { fixed: true, anchor: 'm', dx: -R * .8 * F, dy: .6 * F });
       const st = s.st, n = Math.ceil(st - 1e-6), fin = n >= LAST(s), P = (i, a0, b0) => prog(st, i, a0, b0);
       if (pq(s)) {
-        const { p, q } = s, moved = p !== 0 || q !== 0, old = x => a * x * x, now = x => M.value(a, p, q, x), W = Math.sqrt(16 / Math.abs(a)), low = q < 0 ? -1 : 1; // low: Q が P より上にあるとき 1
+        const { p, q } = s, moved = p !== 0 || q !== 0, old = x => a * x * x, now = x => M.value(a, p, q, x), low = q < 0 ? -1 : 1; // low: Q が P より上にあるとき 1
         g.fn(old, n ? { color: '#93a4c3', w: 2.5 } : { w: 5 });
         if (n === 0) g.pt(0, 0, { color: C.main, r: 6 });
-        // P が曲線の上を左から右へ動く間に、Q の跡がかけていく。そのあと、P はもとの位置へもどる
-        const w = P(2, 0, .8), u0 = M.pick(a), u = n === 2 ? (w < 1 ? -W + 2 * W * w : W + (u0 - W) * P(2, .8, 1)) : u0, { P: A, Q, go, back } = M.trip(a, p, q, u);
-        if (n >= 2) g.fn(now, { w: 5, to: n === 2 && w < 1 ? Q[0] : undefined });
+        // 段階2：P は段階1の位置から右へ、枠の外まで動く。Q がついていき、跡が残る。最初の位置は丸で残し、右へ出たあと左の部分もかく。止まったら、また最初の位置の P と Q を見る
+        const w = P(2, 0, .82), left = P(2, .84, .97), u0 = M.pick(a), run = n === 2 && P(2) > 0 && P(2) < 1, u = run ? M.run(a, w) : u0, { P: A, Q, go, back } = M.trip(a, p, q, u);
+        if (n >= 2) g.fn(now, run ? { w: 5, from: left < 1 ? u0 + p - 7 * left : undefined, to: w < 1 ? Q[0] : undefined } : { w: 5 });
+        if (run) { const T = M.trip(a, p, q, u0); g.pt(...T.P, { color: C.min, r: 7, open: true }).pt(...T.Q, { color: C.accent, r: 7, open: true }); }
         if (n && !fin) {
           const f1 = M.along(A, go, Q, n === 1 ? P(1) : 1), rt = P(3), col = n < 3 ? C.gold : C.max;
           if (n < 3) { // P → 横に p → 縦に q → Q
@@ -71,9 +72,10 @@ MA.define({
           if (still && Math.abs(p) * g.kx > 2.8 * F) n < 3 ? put(A[0] + p / 2, A[1], 'p', 0, low * .95 * F, { color: col }) : put(A[0] + p / 2, Q[1], '-p', 0, low * .95 * F, { color: col });
           if (still && Math.abs(q) * g.ky > 1.6 * F) n < 3 ? put(Q[0], A[1] + q / 2, 'q', (p < 0 ? -1 : 1) * .5 * F, 0, { color: col }) : put(A[0], A[1] + q / 2, '-q', (p < 0 ? 1 : -1) * .5 * F, 0, { color: col });
           g.pt(...A, { color: C.min, r: 8 }).pt(...f1, { color: C.accent, r: 8 });
-          const full = n > 3 || (n === 3 && rt === 1), near = moved && Math.abs(q) < 1 ? 2.1 : 1.05;
-          if (still || n === 1) put(...A, full ? 'P(x-p, y-q)' : 'P', full ? .3 * F : -.6 * F, full ? low * near * F : n < 3 && p < 0 ? low * .95 * F : 0, { color: C.min });
-          if (still && moved) put(...Q, 'Q(x, y)', -.4 * F, -low * 1.05 * F, { color: C.accent });
+          // P は左の枝の上。P の名前は曲線の外（左）に、Q の名前は移した曲線の内（右）に置く
+          const full = n > 3 || (n === 3 && rt === 1), on = p < 0 && Math.abs(q) < 1.5;
+          if (still || n < 3) put(...A, full ? 'P(x-p, y-q)' : 'P', -.6 * F, on || n < 3 && p < 0 ? low * (full && Math.abs(q) < 1 ? 1.6 : .95) * F : 0, { color: C.min });
+          if ((still || run) && moved) put(...Q, 'Q(x, y)', .6 * F, -low * .7 * F, { color: C.accent });
         }
         if (fin) {
           g.vline(p, { color: C.sub, dash: true, w: 2 });
@@ -103,7 +105,7 @@ MA.define({
       if (!hit && !nearO) g.text(0, 0, 'O', { fixed: true, anchor: 'm', dx: (pq(s) ? -R : R) * .75 * F, dy: oy * .75 * F });
       if (fin) { g.pt(v.p, v.q, { color: C.accent, r: 9 }); put(v.p, v.q, pq(s) ? '頂点 (p, q)' : '頂点', R * .7 * F, U * .95 * F, { color: C.accent }); }
       if (fin || bc(s) && n > 1) put(v.p, U * (pq(s) ? -4.85 : -.94 * HY(s)), pq(s) ? '軸 x=p' : '軸', R * .45 * F, 0, { color: C.sub, bold: false });
-      if (pq(s) && (!n || s.p || s.q) || bc(s) && s.b && s.path && fin) { const e = pq(s) ? 0 : s.c, Y = U * (pq(s) ? 5.6 : .62 * HY(s)), r = Math.sqrt(Math.max(0, (Y - e) / a)); put(-R * r, Y, pq(s) ? 'y=ax^{2}' : 'b=0 のとき', -R * .5 * F, U * .3 * F, { color: '#5b6f94', size: .85, bold: false }); }
+      if (pq(s) && (!n || s.p || s.q) || bc(s) && s.b && s.path && fin) { const e = pq(s) ? 0 : s.c, Y = U * (pq(s) ? n && !fin ? 8.2 : 5.6 : .62 * HY(s)), r = Math.sqrt(Math.max(0, (Y - e) / a)); put(-R * r, Y, pq(s) ? 'y=ax^{2}' : 'b=0 のとき', -R * .5 * F, U * .3 * F, { color: '#5b6f94', size: .85, bold: false }); }
     } }],
   readout: s => { const v = V(s); return s.st < (pq(s) ? 4 : 3) ? [] : [
     pq(s) ? ['移した放物線', `$y=${vf(s.a, s.p, s.q)}$`, C.main] : ['平方完成', `$y=${ex(s)}=${vf(s.a, v.p, v.q)}$`, C.main],
