@@ -162,7 +162,7 @@ MA.define({
     { key: 'fn', type: 'choice', label: '関数', init: 'sin', options: [['sin', '$\\sin$'], ['cos', '$\\cos$'], ['tan', '$\\tan$']], onset: (v, s) => basic(s) ? { st: 0 } : {} },
     { key: 'n', label: '$\\theta$', name: 'θ', min: LO, max: HI, step: 1, init: 4, marks: [[-6, '−π/2'], [0, '0'], [6, 'π/2'], [12, 'π'], [18, '3π/2'], [24, '2π'], [30, '5π/2']], show: v => ang(v), when: basic },
     { key: 'a', label: '$a$', name: 'a', min: .5, max: 3, step: .5, init: 2, marks: [1, 2, 3], when: s => !basic(s) },
-    { key: 'b', type: 'choice', label: '$b$', init: 2, options: [[.5, '$\\frac{1}{2}$'], [1, '$1$'], [2, '$2$'], [3, '$3$']], when: s => !basic(s) },
+    { key: 'b', type: 'choice', keep: true, label: '$b$', init: 2, options: [[.5, '$\\frac{1}{2}$'], [1, '$1$'], [2, '$2$'], [3, '$3$']], when: s => !basic(s) },
     { key: 'c', label: '$c$', name: 'c', min: -6, max: 6, step: 1, init: 4, marks: [[-6, '−π/2'], [0, '0'], [4, 'π/3'], [6, 'π/2']], show: v => ang(v), when: s => !basic(s) },
     { key: 'st', type: 'step', init: 0, ms: 2200, steps: stepsOf }
   ],

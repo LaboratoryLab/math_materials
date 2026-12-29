@@ -20,10 +20,10 @@ MA.define({
   problem: s => `硬貨を $n$ 回投げると、表が $X$ 回出た。表の出る確率 $p$ は $\\frac12$ ${s.side === 'two' ? 'ではない' : 'より大きい'}と判断してよいか。正規分布で近似して、有意水準 $${s.lv}\\%$ で${s.side === 'two' ? '両側' : '片側'}検定せよ。`,
   vary: '$X$（表の出た回数）、$n$（投げた回数）',
   params: [
-    { key: 'side', type: 'choice', pick: true, keep: true, label: '検定', init: 'two', options: [['two', '両側'], ['right', '片側（右）']] },
+    { key: 'side', type: 'choice', pick: true, label: '検定', init: 'two', options: [['two', '両側'], ['right', '片側（右）']] },
     { key: 'st', type: 'step', init: 0, ms: 1800, steps: STEPS },
     ...M.NS.map(n => ({ key: key(n), label: '$X$', name: '表の回数', min: .3 * n, max: .7 * n, step: 1, init: .56 * n, marks: marks[n], when: s => s.n === n })),
-    { key: 'n', type: 'choice', label: '$n$', init: 100, options: M.NS.map(n => [n, `$${n}$`]), onset: (v, s) => ({ [key(v)]: near(v, X(s) / s.n * v) }) },
+    { key: 'n', type: 'choice', keep: true, label: '$n$', init: 100, options: M.NS.map(n => [n, `$${n}$`]), onset: (v, s) => ({ [key(v)]: near(v, X(s) / s.n * v) }) },
     { key: 'lv', type: 'choice', label: '有意水準', init: 5, options: [[5, '$5\\%$'], [1, '$1\\%$']] }
   ],
   plots: [

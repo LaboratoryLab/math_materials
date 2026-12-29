@@ -262,8 +262,8 @@ MA.Plot = Plot;
 MA.initState = t => Object.fromEntries((t.params || []).map(p => [p.key, p.init]));
 /** 段階の説明文の列（設定で変わるときは関数）と、段階 i の進み具合（0：まだ、1：済み。途中はなめらかに。from,to で段階の中の区間を指定） */
 MA.stepsOf = (p, s) => typeof p.steps === 'function' ? p.steps(s) : p.steps;
-/** 選択 p を v に変えるときの差分。問い（pick）が別のものに変わったら、段階を最初に戻し、計算結果を閉じる（close）。見くらべる問い（keep）は残す */
-MA.pick = (t, s, p, v) => { const sp = t.params.find(q => q.type === 'step'), hold = !p.pick || s[p.key] === v || !!(typeof p.keep === 'function' ? p.keep(v, s) : p.keep); return { close: !hold, set: { ...(!hold && sp ? { [sp.key]: 0 } : {}), ...(p.onset ? p.onset(v, s) : {}), [p.key]: v } }; };
+/** 選択 p を v に変えるときの差分。問題の前提が変わるので、段階を最初に戻し、計算結果を閉じる（close）。前提が変わらない選択（keep）だけは残す */
+MA.pick = (t, s, p, v) => { const sp = t.params.find(q => q.type === 'step'), hold = s[p.key] === v || !!p.keep; return { close: !hold, set: { ...(!hold && sp ? { [sp.key]: 0 } : {}), ...(p.onset ? p.onset(v, s) : {}), [p.key]: v } }; };
 MA.prog = (v, i, from = 0, to = 1) => { const x = MA.clamp((v - i + 1 - from) / (to - from), 0, 1); return x * x * (3 - 2 * x); };
 MA.fix = (t, s) => { for (const p of t.params) if (p.type === 'step') { const v = +s[p.key]; s[p.key] = MA.round(MA.clamp(Number.isFinite(v) ? v : p.init, 0, MA.stepsOf(p, s).length - 1), 3); } else if (p.type === 'range' || !p.type) { let v = +s[p.key]; if (!Number.isFinite(v)) v = p.init; const st = p.step || .1; s[p.key] = MA.round(MA.clamp(p.min + Math.round((v - p.min) / st) * st, p.min, p.max), 8); } else if (p.type === 'choice') { if (!p.options.some(o => o[0] === s[p.key])) { const h = p.options.find(o => String(o[0]) === String(s[p.key])); s[p.key] = h ? h[0] : p.init; } } else s[p.key] = s[p.key] === true || s[p.key] === 'true' || s[p.key] === '1'; if (t.normalize) Object.assign(s, t.normalize(s)); return s; };
 /** 図1枚を文字列で作る */

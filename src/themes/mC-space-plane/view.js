@@ -76,7 +76,7 @@ MA.define({
   params: [
     SL('s', 0, .3, s => s.mv !== 'v'), SL('t', 1, .4, s => s.mv !== 'v'), SL('u', 2, .7, s => s.mv === 'c'),
     { key: 'az', label: '見る向き', name: '見る向き', min: -90, max: 90, step: 5, init: 20, when: s => s.mv === 'v', marks: [[-45, '真横'], [0, 'A側'], [90, 'B側']], show: v => `${v}^{\\circ}` },
-    { key: 'mv', type: 'choice', label: '動かし方', init: 'c', options: [['c', '自由に'], ['h', '平面の上だけ'], ['v', '見る向き']] },
+    { key: 'mv', type: 'choice', keep: true, label: '動かし方', init: 'c', options: [['c', '自由に'], ['h', '平面の上だけ'], ['v', '見る向き']] },
     { key: 'q', type: 'toggle', label: '直線 $\\mathrm{OP}$ と平面 $\\mathrm{ABC}$ の交点 $\\mathrm{Q}$', init: false, when: s => N1(s) >= 5 },
     { key: 'st', type: 'step', init: 0, ms: 1700, steps: STEPS }
   ],

@@ -128,8 +128,8 @@ MA.define({
   params: [
     { key: 'mode', type: 'choice', pick: true, label: '計算', init: 'mul', options: [['mul', '$w$ をかける'], ['div', '$w$ でわる'], ['ctr', '点 $\\alpha$ 中心']], onset: (v, s) => ({ st: 0, ...(s.mode === 'ctr' && v !== 'ctr' ? { x: -2, y: 1.5 } : {}), ...(v === 'div' ? { q: MA.clamp(s.r, .75, 2) } : v === 'mul' && s.mode === 'div' ? { r: MA.clamp(s.q, .5, 1.5) } : v === 'ctr' ? { x: 2, y: -.5, p: -1, v: -1 } : {}) }) },
     { key: 'st', type: 'step', init: 0, ms: 2000, steps: STEPS },
-    { key: 'tab', type: 'choice', label: '動かすもの', init: 'w', options: [['w', '$w$'], ['z', '点 $z$']], when: s => !isA(s) },
-    { key: 'tb', type: 'choice', label: '動かすもの', init: 'w', options: [['w', '$\\theta$'], ['z', '点 $z$'], ['a', '中心 $\\alpha$']], when: isA },
+    { key: 'tab', type: 'choice', keep: true, label: '動かすもの', init: 'w', options: [['w', '$w$'], ['z', '点 $z$']], when: s => !isA(s) },
+    { key: 'tb', type: 'choice', keep: true, label: '動かすもの', init: 'w', options: [['w', '$\\theta$'], ['z', '点 $z$'], ['a', '中心 $\\alpha$']], when: isA },
     { key: 'th', label: '$\\theta$', name: 'θ', min: -180, max: 180, step: 15, init: 60, marks: [-90, 0, 90, 180], show: v => v + DEG, when: s => tab(s) === 'w' },
     { key: 'r', label: '$r$', name: 'r', min: .5, max: 1.5, step: .05, init: 1.5, marks: [1], when: s => tab(s) === 'w' && s.mode === 'mul' },
     { key: 'q', label: '$r$', name: 'r', min: .75, max: 2, step: .05, init: 1.5, marks: [1], when: s => tab(s) === 'w' && s.mode === 'div' },

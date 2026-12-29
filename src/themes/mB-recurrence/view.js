@@ -37,7 +37,7 @@ MA.define({
     { key: 'ask', type: 'choice', pick: true, label: '問い', init: 'gen', options: [['gen', '一般項'], ['move', '$a_n$ の動き方']], onset: (v, s) => v === s.ask ? {} : v === 'gen' ? { c: M.half(s.p), st: 0 } : { p: s.c } },
     { key: 'st', type: 'step', init: 0, ms: 1700, steps: STEPS, when: isGen },
     { key: 'n', label: '$n$', name: 'n', min: 1, max: 12, step: 1, init: 4, marks: [1, 4, 8, 12], when: isMove },
-    { key: 'sel', type: 'choice', label: '変える値', init: 'p', options: [['p', '係数 $p$'], ['q', '定数 $q$'], ['a', '初項 $a_1$']] },
+    { key: 'sel', type: 'choice', keep: true, label: '変える値', init: 'p', options: [['p', '係数 $p$'], ['q', '定数 $q$'], ['a', '初項 $a_1$']] },
     { key: 'c', label: '$p$', name: 'p', min: -1.5, max: 2, step: .5, init: .5, marks: [-1, 0, 1, 2], when: s => isGen(s) && s.sel === 'p' },
     { key: 'p', label: '$p$', name: 'p', min: -1.5, max: 2, step: .1, init: .5, marks: [-1, 0, 1, 2], when: s => isMove(s) && s.sel === 'p' },
     { key: 'q', label: '$q$', name: 'q', min: -2, max: 4, step: .5, init: 2, marks: [-2, 0, 4], when: s => s.sel === 'q' },

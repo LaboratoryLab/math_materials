@@ -195,7 +195,7 @@ MA.define({
   params: [
     { key: 'm', type: 'choice', pick: true, label: '問い', init: 'make', options: [['make', '作り方'], ['read', '文の正誤'], ['hist', 'ヒストグラム']], onset: () => ({ st: 0, a: '' }) },
     { key: 'q', type: 'choice', label: '文', init: 1, options: ['55点以上の人数', '範囲と四分位範囲', '50点の人', '50点以下の人数', '60〜65点の人数', '平均点'].map((t, i) => [i + 1, `${NO[i + 1]} ${t}`]), onset: () => ({ st: 0, a: '' }), when: q('read') },
-    { key: 'a', type: 'choice', label: '判断', init: '', options: Object.entries(VER), when: q('read') },
+    { key: 'a', type: 'choice', keep: true, label: '判断', init: '', options: Object.entries(VER), when: q('read') },
     { key: 'h', type: 'choice', label: 'ヒストグラム', init: 1, options: [[1, '1'], [2, '2'], [3, '3']], onset: () => ({ st: 0 }), when: q('hist') },
     { key: 'r', type: 'choice', label: 'データの個数', init: 0, options: FORM.map((x, i) => [i, `$${x}$`]), onset: () => ({ st: 0 }), when: q('make') },
     { key: 'st', type: 'step', init: 0, ms: (i, s) => s.m === 'make' ? [0, 3200, 3000, 2600, 2600, 5000, 800][i] : 1600, steps: s => s.m === 'read' ? READ[s.q] : s.m === 'hist' ? histSteps(s.h) : makeSteps(s) }

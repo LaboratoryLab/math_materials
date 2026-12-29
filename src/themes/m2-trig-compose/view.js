@@ -112,7 +112,7 @@ MA.define({
   vary: '$a,\\ b$（点 $\\mathrm{P}$ の座標）と $\\theta$（$\\mathrm{P}$ を $\\mathrm{Q}$ まで回す角）',
   params: [
     { key: 'mode', type: 'choice', pick: true, label: '$\\theta$ の範囲', init: 'all', options: [['all', '$0\\leqq\\theta<2\\pi$'], ['rng', '$0\\leqq\\theta\\leqq\\pi$']] },
-    { key: 'form', type: 'choice', label: '$a,\\,b$', init: 'free', options: [['free', '自由'], ['p', '$\\sqrt3,\\,1$'], ['u', '$-1,\\,\\sqrt3$']] },
+    { key: 'form', type: 'choice', keep: true, label: '$a,\\,b$', init: 'free', options: [['free', '自由'], ['p', '$\\sqrt3,\\,1$'], ['u', '$-1,\\,\\sqrt3$']] },
     { key: 'a', label: '$a$', name: 'a', min: -3, max: 3, step: .5, init: 2, marks: [-3, 0, 3], when: free },
     { key: 'b', label: '$b$', name: 'b', min: -3, max: 3, step: .5, init: 1.5, marks: [-3, 0, 3], when: free },
     { key: 'n', label: '$\\theta$', name: 'θ', min: 0, max: 24, step: 1, init: 2, marks: [[0, '0'], [6, 'π/2'], [12, 'π'], [18, '3π/2'], [24, '2π']], show: v => ang(v * U), when: s => s.st > 1 },
