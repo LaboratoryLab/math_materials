@@ -82,7 +82,7 @@ function drawSym(g, s) {
   const { th, st } = s, r = 2, t = th * RD, [x, y] = M.point(th, r), { o, R, L, px, N } = base(g, r), p = px([x, y]), pp = px([-x, y]), { fs, u } = g, P_ = (i, a, b) => prog(st, i, a, b), rot = P_(1, 0, .8), fold = P_(2, 0, .9), dir = x < 0 ? -1 : 1, S = th !== 90, z = 180 - th, ac = th < 90 ? th : z;
   L.disc(p, RING).seg(o, p).seg([p[0], o[1]], p, 3); if (rot) { L.seg(o, pp).disc(pp, 9 * u); if (fold && S) L.seg([pp[0], o[1]], pp, 3); }
   tri(g, x, y, C.main, .14); g.seg([0, 0], [x, y], { color: C.main, w: 4 });
-  if (rot > 0) { // 0° から 180°−θ まで回して P′ をとる
+  if (rot > 0) { // 0° から 180°−θ まで回して Q をとる
     const a = z * RD * rot, q = Math.min(40 * u, R * .32) + fs * 1.7; g.arc([0, 0], q / g.kx, 0, a, { color: PX, w: 2.6 }).seg([0, 0], [r * Math.cos(a), r * Math.sin(a)], { color: PX, w: 3 }).pt(r * Math.cos(a), r * Math.sin(a), { color: PX, r: 7 }); L.arc(o, q, 0, a, 1);
     if (rot === 1 && S && ac) { // x 軸とのなす鋭角がどちらも等しい
       const b = Math.min(40 * u, R * .32) / g.kx, w = ac * RD, col = th < 90 ? C.accent : C.gray; g.arc([0, 0], b, Math.PI - w, Math.PI, { color: col, w: 3.5 }); if (th > 90) g.arc([0, 0], b, 0, w, { color: col, w: 3.5 }); }
@@ -97,7 +97,7 @@ function drawSym(g, s) {
   if (rot === 1 && S && ac && th < 90) { const A = Math.min(40 * u, R * .32) + fs * .62, a = Math.PI - Math.min(t / 2, 50 * RD), d = Math.max(A, (fs * .46 + 4 * u) / Math.sin(t / 2)); if (d < R - fs) L.put('θ', run(40, i => i - 10).map(e => [o[0] + (d + e) * Math.cos(a), o[1] - (d + e) * Math.sin(a), Math.abs(e)]), { color: C.accent, bold: true }, 0); }
   if (st > 2.5 || st < .5 || fold === 1) { N.y(p[0], p[1], dir); if (fold === 1 && S) N.y(pp[0], pp[1], -dir); } N.x(p[0], 'x'); if (X && S) N.x(pp[0], '−x');
   N.r(p, t, 'r'); if (fold === 1 && S && Math.abs(pp[0] - o[0]) > fs * 3) N.r(pp, z * RD, 'r');
-  if (rot === 1 && S) N.name(pp, -dir, 'P′', 12 * u, PX); g.pt(x, y, { color: C.accent, r: 9 }); N.name(p, dir, rot === 1 && !S ? 'P=P′' : 'P', RING + 4, C.accent);
+  if (rot === 1 && S) N.name(pp, -dir, 'Q', 12 * u, PX); g.pt(x, y, { color: C.accent, r: 9 }); N.name(p, dir, rot === 1 && !S ? 'P=Q' : 'P', RING + 4, C.accent);
 }
 /* sinθ=k, cosθ=k：半径1の半円の上で、高さ（横）が k の点をさがす */
 const FT = ['0', '\\frac{1}{2}', '\\frac{1}{\\sqrt{2}}', '\\frac{\\sqrt{3}}{2}', '1'];
@@ -128,8 +128,8 @@ const STEP = {
   def: s => { const k = M.kind(s.th), e = k === 0 || k === 4; if (k === 1) return ['三角比を、点 $\\mathrm{P}$ の座標で表したい。まず $\\theta$ が鋭角のときを考える。', '垂線 $\\mathrm{PH}$ を下ろす。直角三角形 $\\mathrm{OPH}$ で $\\sin\\theta=\\dfrac{\\mathrm{PH}}{\\mathrm{OP}},\\ \\cos\\theta=\\dfrac{\\mathrm{OH}}{\\mathrm{OP}}$', `$\\mathrm{OP}=r,\\ \\mathrm{OH}=x,\\ \\mathrm{PH}=y$ だから、座標で書くと ${F3}`, EXT, UNIT];
     return ['三角比を、点 $\\mathrm{P}$ の座標で表したい。', e ? '$\\mathrm{P}$ が $x$ 軸の上にあり、直角三角形ができない。辺の比では決められない。' : k === 2 ? '$\\mathrm{H}$ が $\\mathrm{O}$ に重なり、直角三角形ができない。辺の比では決められない。' : '鈍角 $\\theta$ は、直角三角形 $\\mathrm{OPH}$ の角にならない（$\\mathrm{O}$ の角は $180^\\circ-\\theta$）。辺の比では決められない。', `そこで、鋭角のときの式を座標のまま使う。${F3}`,
       e ? `$\\mathrm{P}$ の座標は $(${k ? '-r' : 'r'},\\ 0)$。$\\sin\\theta=0,\\ \\cos\\theta=${k ? '-1' : '1'},\\ \\tan\\theta=0$` : k === 2 ? '$\\mathrm{P}$ の座標は $(0,\\ r)$。$\\sin\\theta=1,\\ \\cos\\theta=0$。$\\tan\\theta$ は分母が $0$ になるので、値がない。' : '$\\mathrm{P}$ は $y$ 軸の左にあるので $x$ は負。よって $\\cos\\theta$ と $\\tan\\theta$ は負。$y$ は正なので $\\sin\\theta$ は正。', UNIT]; },
-  sym: s => { const k = M.kind(s.th), q = '$180^\\circ-\\theta$ の点は、$\\mathrm{P}$ からみてどこにあるか。'; if (k === 2) return [q, '$180^\\circ-90^\\circ=90^\\circ$ なので、$\\mathrm{P}\'$ は $\\mathrm{P}$ と同じ点。', '$y$ 軸で折り返しても、点は動かない。', '$\\sin$ はどちらも $\\sin90^\\circ=1$', '$x=0$ なので、$\\cos$ はどちらも $0$。$\\tan$ は値がない。'];
-    return [q, k < 2 ? '正の側から $180^\\circ-\\theta$ 回した点を $\\mathrm{P}\'$ とする。$\\mathrm{OP}\'$ と $x$ 軸の負の側との角は $\\theta$' : '正の側から $180^\\circ-\\theta$ 回した点を $\\mathrm{P}\'$ とする。$\\mathrm{OP}$ と $x$ 軸の負の側との角も $180^\\circ-\\theta$', '2つの三角形は、斜辺 $r$ と $\\mathrm{O}$ の角が等しいので合同。$y$ 軸で折り返すと、ぴったり重なる。', '高さは同じ $y$。よって $\\sin(180^\\circ-\\theta)=\\dfrac{y}{r}=\\sin\\theta$', '横は長さが同じで向きが逆。$\\mathrm{P}\'$ の $x$ 座標は $-x$ なので $\\cos(180^\\circ-\\theta)=\\dfrac{-x}{r}=-\\cos\\theta$']; },
+  sym: s => { const k = M.kind(s.th), q = '$180^\\circ-\\theta$ の点は、$\\mathrm{P}$ からみてどこにあるか。'; if (k === 2) return [q, '$180^\\circ-90^\\circ=90^\\circ$ なので、$\\mathrm{Q}$ は $\\mathrm{P}$ と同じ点。', '$y$ 軸で折り返しても、点は動かない。', '$\\sin$ はどちらも $\\sin90^\\circ=1$', '$x=0$ なので、$\\cos$ はどちらも $0$。$\\tan$ は値がない。'];
+    return [q, k < 2 ? '正の側から $180^\\circ-\\theta$ 回した点を $\\mathrm{Q}$ とする。$\\mathrm{OQ}$ と $x$ 軸の負の側との角は $\\theta$' : '正の側から $180^\\circ-\\theta$ 回した点を $\\mathrm{Q}$ とする。$\\mathrm{OP}$ と $x$ 軸の負の側との角も $180^\\circ-\\theta$', '2つの三角形は、斜辺 $r$ と $\\mathrm{O}$ の角が等しいので合同。$y$ 軸で折り返すと、ぴったり重なる。', '高さは同じ $y$。よって $\\sin(180^\\circ-\\theta)=\\dfrac{y}{r}=\\sin\\theta$', '横は長さが同じで向きが逆。$\\mathrm{Q}$ の $x$ 座標は $-x$ なので $\\cos(180^\\circ-\\theta)=\\dfrac{-x}{r}=-\\cos\\theta$']; },
   sin: s => { const n = s.ks, k = sg(n, KF), a = M.solveSin(n)[0], R = { 1: '1:2:\\sqrt3', 2: '1:1:\\sqrt2', 3: '1:2:\\sqrt3' }[n]; return ['$\\sin\\theta$ の値から、角 $\\theta$ を求めたい。半径 $1$ の半円で考える。', '半径が $1$ なら $\\sin\\theta=\\dfrac{y}{1}=y$。$\\sin\\theta$ は $\\mathrm{P}$ の高さ。', `$\\mathrm{P}$ を $0^\\circ$ から $180^\\circ$ まで動かし、高さが $k$ になる所をさがす。横の線 $y=k$ との共有点。`,
     R ? `斜辺 $1$、高さ $${k}$ の直角三角形は、辺の比が $${R}$ なので $\\theta=${a}^\\circ$` : n ? '高さ $1$ の点は半円の頂上。$\\theta=90^\\circ$' : '高さ $0$ の右の点は $\\theta=0^\\circ$', n === 4 ? '頂上は $y$ 軸の上なので、折り返しても同じ点。解は1つ。' : `$y$ 軸で折り返した左の点も高さが同じ。$\\theta=180^\\circ-${a}^\\circ=${180 - a}^\\circ$ も解。`]; },
   cos: s => { const n = s.kc, m = Math.abs(n), a = M.solveCos(n)[0], b = Math.min(a, 180 - a), R = { 1: '1:2:\\sqrt3', 2: '1:1:\\sqrt2', 3: '1:2:\\sqrt3' }[m]; return ['$\\cos\\theta$ の値から、角 $\\theta$ を求めたい。半径 $1$ の半円で考える。', '半径が $1$ なら $\\cos\\theta=\\dfrac{x}{1}=x$。$\\cos\\theta$ は $\\mathrm{P}$ の $x$ 座標。', '$\\mathrm{P}$ を $0^\\circ$ から $180^\\circ$ まで動かし、$x$ 座標が $k$ になる所をさがす。縦の線 $x=k$ との共有点は1つ。',
@@ -144,7 +144,7 @@ MA.define({
     sym: '$180^\\circ-\\theta$ の三角比を、$\\theta$ の三角比で表せ。ただし $0^\\circ\\leqq\\theta\\leqq180^\\circ$ とし、$\\tan$ では $\\theta\\neq90^\\circ$ とする。',
     sin: '$0^\\circ\\leqq\\theta\\leqq180^\\circ$ のとき、$\\sin\\theta=k$ を満たす $\\theta$ を求めよ。ただし、$k$ は定数で $0\\leqq k\\leqq1$ とする。',
     cos: '$0^\\circ\\leqq\\theta\\leqq180^\\circ$ のとき、$\\cos\\theta=k$ を満たす $\\theta$ を求めよ。ただし、$k$ は定数で $-1\\leqq k\\leqq1$ とする。' })[s.mode],
-  vary: s => ({ def: '$\\theta$ を $0^\\circ$ から $180^\\circ$、$r$ を $1$ から $2.4$ まで', sym: '$\\theta$（点 $\\mathrm{P}$ の角）。$\\mathrm{P}\'$ は $180^\\circ-\\theta$ の点', sin: '$k$（横の線 $y=k$ の高さ）', cos: '$k$（縦の線 $x=k$ の位置）' })[s.mode],
+  vary: s => ({ def: '$\\theta$ を $0^\\circ$ から $180^\\circ$、$r$ を $1$ から $2.4$ まで', sym: '$\\theta$（点 $\\mathrm{P}$ の角）。$\\mathrm{Q}$ は $180^\\circ-\\theta$ の点', sin: '$k$（横の線 $y=k$ の高さ）', cos: '$k$（縦の線 $x=k$ の位置）' })[s.mode],
   params: [
     { key: 'mode', type: 'choice', pick: true, label: '問い', init: 'def', options: [['def', '値'], ['sym', '180°−θ'], ['sin', 'sinθ=k'], ['cos', 'cosθ=k']], onset: () => ({ st: 0 }) },
     { key: 'th', label: '$\\theta$', name: 'θ（度）', min: 0, max: 180, step: 5, init: 60, marks: [0, 30, 45, 60, 90, 120, 135, 150, 180], show: v => `${v}^\\circ`, when: s => !eq(s) },
@@ -164,7 +164,7 @@ MA.define({
     if (s.mode === 'def') return { title: `$x${X.ex ? '=' : '\\fallingdotseq '}${X.t},\\quad y${Y.ex ? '=' : '\\fallingdotseq '}${Y.t},\\quad r=${num(s.r)}$`,
       rows: [['sin', SQ, '\\dfrac{y}{r}'], ['cos', SQ, '\\dfrac{x}{r}'], ['tan', TQ, '\\dfrac{y}{x}']].map(([f, T, l]) => [`$\\${f}\\theta$`, cell(f, T, l, q[f])]) };
     const old = (f, T, l) => { const v = val(q[f], T); return v === null ? no : `$${l}${q[f].sq === undefined ? '\\fallingdotseq ' : '='}${v}$`; };
-    return { head: ['', `$\\theta=${s.th}^\\circ$（$\\mathrm{P}$）`, `$180^\\circ-\\theta=${180 - s.th}^\\circ$（$\\mathrm{P}'$）`],
+    return { head: ['', `$\\theta=${s.th}^\\circ$（$\\mathrm{P}$）`, `$180^\\circ-\\theta=${180 - s.th}^\\circ$（$\\mathrm{Q}$）`],
       rows: [['sin', SQ, '\\dfrac{y}{r}', '\\dfrac{y}{r}'], ['cos', SQ, '\\dfrac{x}{r}', '\\dfrac{-x}{r}'], ['tan', TQ, '\\dfrac{y}{x}', '\\dfrac{y}{-x}']].map(([f, T, l, m]) => [`$\\${f}$`, old(f, T, l), cell(f, T, m, p[f])]),
       note: all ? s.th === 90 ? '$90^\\circ$ では2つの点が重なる。$\\tan$ は値がない。' : '$\\sin$ は<b>同じ値</b>、$\\cos$ と $\\tan$ は<b>符号だけが逆</b>。' : '' };
   },
