@@ -16,7 +16,7 @@ function draw(g, s) {
   for (const V of 'BCA') {
     if (V === 'A' && rt) continue; const d = DONE[V], [i, j] = M.PAIR[V], on = V === 'B' ? prog(st, 2) : prog(st, d, 0, .2), u = prog(st, d, .28, 1), dash = V === 'A' && obt, o = { fill: COL[V], color: COL[V], w: 2.4, dash }, pl = mess && V === 'A' ? 1 : pale;
     if (on) g.poly(M.part(r, V, i), { ...o, fop: FOP * on * pl, op: on * pl });
-    if (u > 0 && u < 1) g.poly(M.part(r, V, j), { color: COL[V], w: 2.4, dash: true }).poly(M.move(r, V, u), { ...o, fop: .5, dash: false, w: 3 }); else if (u === 1) g.poly(M.part(r, V, j), { ...o, fop: FOP * pl, op: pl });
+    if (u > 0 && u < 1) { g.poly(M.part(r, V, j), { color: COL[V], w: 2.4, dash: true }); M.move(r, V, u).forEach(p => g.poly(p, { ...o, fop: .5, dash: false, w: 3 })); } else if (u === 1) g.poly(M.part(r, V, j), { ...o, fop: FOP * pl, op: pl });
   }
   for (const k of 'abc') g.poly(M.square(r, k), { color: C.ink, w: 3 });
   // いま使う直角三角形
@@ -61,24 +61,28 @@ function build(g, s) {
     g.poly(M.fly(r, V, M.square(r, k), u, O), o);
   }
   if (n >= 7) g.rect(...at([W.B2[0], W.B2[1] - r.a]), r.a, r.a, { fill: '#fff', fop: 1, color: C.ink, w: 3 });
-  // 青と緑を a² の枠へ
-  for (const [V, go] of [['B', blue], ['C', green]]) if (go > 0) { const q = M.fit(r, V, go, O); g.poly(q.all, { fill: '#fff', fop: go < 1 ? .7 : 1, color: 'none' }).poly(q.all, { fill: COL[V], fop: FOP + .08, color: COL[V], w: 2.8 }); if (q.red) g.poly(q.red, { fill: '#fff', fop: 1, color: 'none' }).poly(q.red, { fill: COL.A, fop: FOP + .08, color: COL.A, w: 2.4 }); }
+  // 青と緑を a² の枠へ。動いている間は切った図形ごとに、入ったあとは1つの長方形としてかく（段階7では切り口を細く残す）
+  for (const [V, go] of [['B', blue], ['C', green]]) if (go > 0) {
+    const e = M.slot(r, V, O), one = (p, c, w = 2.8) => g.poly(p, { fill: '#fff', fop: go < 1 ? .7 : 1, color: 'none' }).poly(p, { fill: c, fop: FOP + .08, color: c, w });
+    if (go < 1) M.fit(r, V, go, O).forEach(q => one(q.p, q.red ? COL.A : COL[V])); else { one(e.all, COL[V]); if (e.red) one(e.red, COL.A, 2.4); if (n === 7) M.fit(r, V, 1, O).forEach(q => g.poly(q.p, { color: q.red ? COL.A : COL[V], w: 1.4 })); }
+  }
   if (n >= 7) g.rect(...at([W.B2[0], W.B2[1] - r.a]), r.a, r.a, { color: C.ink, w: 3.4 });
   if (u === 1) { sign(W.plus, '+'); name([W.B[0] - r.c / 2, W.B[1]], 'c^{2}'); name([W.C[0] + r.b / 2, W.C[1]], 'b^{2}'); }
   if (n >= 7) name([W.B2[0] + r.a / 2, W.B2[1] - r.a], 'a^{2}'); if (green === 1 && (n > 7 || rt || obt)) sign(W.eq, '='); if (v === 1 && !rt && !obt) sign(W.plus2, '+');
   if (!still) return; const nm = (obt ? '-' : '') + AREA.A;
-  if (!rt) for (const [k, V] of [['c', 'B'], ['b', 'C']]) { lab(g, red(k), nm, n === 8, n === 8 && !obt && k === 'b' ? 1 : -1); if (obt && n > 6) lab(g, M.fit(r, V, 1, O).red, nm); }
-  if (!obt) for (const V of 'BC') lab(g, n > 6 ? M.fit(r, V, 1, O).all : M.fly(r, V, M.part(r, V, M.PAIR[V][0]), 1, O), AREA[V]);
+  if (!rt) for (const [k, V] of [['c', 'B'], ['b', 'C']]) { lab(g, red(k), nm, n === 8, n === 8 && !obt && k === 'b' ? 1 : -1); if (obt && n > 6) lab(g, M.slot(r, V, O).red, nm); }
+  if (!obt) for (const V of 'BC') lab(g, n > 6 ? M.slot(r, V, O).all : M.fly(r, V, M.part(r, V, M.PAIR[V][0]), 1, O), AREA[V]);
 }
+const FIT = x => `${x}を回して、$a^2$ の枠へ運ぶ。はみ出す分を切って、すきまへずらすと、ぴったりはまる。`;
 const STEPS = s => { const k = T(s).kind, o = k === 'obtuse', m = v => `\\mathrm{${v}}`;
   return ['$b^2+c^2$ と $a^2$ は、どれだけちがうか。3辺の上の正方形の面積で比べる。',
     k === 'right' ? '$\\mathrm{A}$ から $\\mathrm{BC}$ に垂線を引き、正方形の中まで延ばす。$\\mathrm{B},\\ \\mathrm{C}$ からの垂線は、辺 $\\mathrm{BA},\\ \\mathrm{CA}$ と重なる。' : `各頂点から向かいの辺${o ? '（の延長）' : ''}に垂線を引き、正方形${o ? 'の外側' : 'の中'}まで延ばす。${o ? '長方形ができる。' : 'どの正方形も2つの長方形に分かれる。'}`,
     `直角三角形 $${m('BC')}${m('F')}$ で $${m('BF')}=a\\cos B$。青い長方形の面積は $c\\times a\\cos B$`.replace("\\mathrm{BC}\\mathrm{F}", '\\mathrm{BCF}'),
-    '直角三角形 $\\mathrm{ABD}$ で $\\mathrm{BD}=c\\cos B$。下の長方形は $a\\times c\\cos B$ で、同じ面積。ずらして回すと、ぴったり重なる。',
+    '直角三角形 $\\mathrm{ABD}$ で $\\mathrm{BD}=c\\cos B$。下の長方形は $a\\times c\\cos B$ で同じ面積。回して入れ、はみ出す分を切ってずらすと重なる。',
     '$\\mathrm{C}$ の両どなりも同じ。$\\mathrm{CE}=a\\cos C$、$\\mathrm{CD}=b\\cos C$ で、緑はどちらも $ab\\cos C$',
     k === 'right' ? '$\\mathrm{A}$ の両どなりは $bc\\cos A=0$。長方形はできない。' : o ? '$\\mathrm{A}$ の両どなり。$\\mathrm{AF}=-b\\cos A$、$\\mathrm{AE}=-c\\cos A$ で、赤はどちらも $-bc\\cos A$' : '$\\mathrm{A}$ の両どなりも同じ。$\\mathrm{AF}=b\\cos A$、$\\mathrm{AE}=c\\cos A$ で、赤はどちらも $bc\\cos A$',
     k === 'right' ? '$c^2$ と $b^2$ を、図から取り出す。' : o ? '$c^2$ と $b^2$ を、赤い長方形をつけたまま図から取り出す。' : '$c^2$ と $b^2$ を、分けた長方形ごと図から取り出す。',
-    k === 'right' ? '青と緑を、面積を変えずに $a^2$ の枠へ移す。ぴったりはまる。' : o ? '青と赤、緑と赤を、面積を変えずに $a^2$ の枠へ移す。ぴったりはまる。' : '青と緑を、面積を変えずに $a^2$ の枠へ移す。ぴったりはまる。',
+    k === 'right' ? FIT('青と緑') : o ? FIT('青と赤、緑と赤') : FIT('青と緑'),
     k === 'right' ? '何も残らない。だから $b^2+c^2=a^2$（三平方の定理）' : o ? '$a^2$ は $b^2+c^2$ と赤2つ分。<br>$a^2=b^2+c^2+2(-bc\\cos A)=b^2+c^2-2bc\\cos A$' : '赤が2つ残った。$b^2+c^2=a^2+2bc\\cos A$ <br>よって $a^2=b^2+c^2-2bc\\cos A$'];
 };
 const val = v => Number.isInteger(MA.round(v, 9)) ? `$${num(v)}$` : `約 $${num(v)}$`;
@@ -89,7 +93,7 @@ MA.define({
   problem: '$\\mathrm{BC}=a,\\ \\mathrm{CA}=b,\\ \\mathrm{AB}=c$ の $\\triangle\\mathrm{ABC}$ で、$a^2$ を $b,\\ c,\\ A$ で表せ。',
   vary: '角 $A$ を $55^\\circ$ から $125^\\circ$ まで（$b=5,\\ c=6$ のまま）',
   params: [
-    { key: 'st', type: 'step', init: 0, ms: n => n === 7 ? 6000 : n > 2 && n < 6 ? 3400 : 2400, steps: STEPS },
+    { key: 'st', type: 'step', init: 0, ms: n => n === 7 ? 11000 : n > 2 && n < 6 ? 6500 : 2400, steps: STEPS },
     { key: 't', label: '$A$', name: '角A', min: 55, max: 125, step: 5, init: 60, marks: [[60, '60°'], [90, '90°'], [120, '120°']], show: v => `${v}^\\circ` }
   ],
   plots: [
