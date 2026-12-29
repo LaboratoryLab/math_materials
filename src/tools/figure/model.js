@@ -200,6 +200,7 @@ Fig.candidates = f => { const G = Fig.graph(f), S = Fig.size(f), mk = vs => { vs
   return { G, tris, quads, pairs }; };
 const inside = (p, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i].y > p.y) !== (P[j].y > p.y) && p.x < (P[j].x - P[i].x) * (p.y - P[i].y) / (P[j].y - P[i].y) + P[i].x) c = !c; return c; };
 const onEdge = (p, P, tol) => P.some((a, i) => { const b = P[(i + 1) % P.length], q = onLine(p, a, b); return (Math.abs(q.d) < tol && q.t > 0 && q.t < 1) || dist(p, a) < tol; });
+Fig.inside = inside;
 /** 点(x,y)を中に含む三角形（なければ四角形）を、小さい順に */
 Fig.shapesAt = (c, x, y) => { const g = l => l.filter(t => inside({ x, y }, t.P)).sort((a, b) => a.area - b.area); const t = g(c.tris); return t.length ? t : g(c.quads); };
 
@@ -221,6 +222,32 @@ Fig.extract = (f, verts, o = {}) => {
   const cs = o.circles ?? 'auto', other = []; for (const c of f.circles) { const q = Fig.circle(f, c); if (!q) continue; const e = G.tol * 1.6, on = P.filter(p => Math.abs(dist(p, q) - q.r) < e).length, tan = P.filter((p, i) => { const b = P[(i + 1) % n], z = onLine(q, p, b); return Math.abs(Math.abs(z.d) - q.r) < e && z.t > 0 && z.t < 1; }).length, au = (n > 3 && on >= 3) || tan >= n, two = on >= 2; if (!au && two && n > 2) other.push(c.id); if (!(cs === 'auto' ? au : cs ? au || two : false)) continue; add(G.M.get(c.o)); const { def, through, r, ...m } = c; g.circles.push({ ...m, ...(def && def.of.every(i => keep.has(i)) ? { def: { type: def.type, of: [...def.of] } } : keep.has(through) ? { through } : { r: q.r }) }); }
   return { fig: g, notes, verts: [...verts], moreCircles: other.length > 0, hasCircles: f.circles.some(c => { const q = Fig.circle(f, c); return q && P.filter(p => Math.abs(dist(p, q) - q.r) < G.tol * 1.6).length >= 2; }) || g.circles.length > 0 };
 };
+/* ---------- メネラウスの形（キツネの形） ---------- */
+/* 頂点の列は [口, m1, 耳1, くぼみ, 耳2, m2]。口–m1–耳1、口–m2–耳2、耳1–くぼみ–m2、耳2–くぼみ–m1 がそれぞれ1本の線にのる。
+   way 1：△(口, 耳1, m2) と直線 (耳2, m1)。way 2：△(口, 耳2, m1) と直線 (耳1, m2)。どちらも同じ形から読める */
+const roles = (v, way = 1) => { const [M, m1, e1, X, e2, m2] = v; return way === 2 ? { M, A: e2, V: m1, P: e1, X, Y: m2 } : { M, A: e1, V: m2, P: e2, X, Y: m1 }; };
+/** 口から順にたどる6本。頂点→交点（分母）と交点→頂点（分子）が交互。{a,b,den} */
+Fig.foxLegs = (v, way) => { const r = roles(v, way), w = [r.M, r.P, r.V, r.X, r.A, r.Y]; return w.map((a, i) => ({ a, b: w[(i + 1) % 6], den: i % 2 === 0 })); };
+Fig.foxRoles = roles;
+const foxLines = v => [[v[0], v[1], v[2]], [v[0], v[5], v[4]], [v[2], v[3], v[5]], [v[4], v[3], v[1]]];
+/** 図が変わっても、まだその形になっているか */
+Fig.isFox = (G, v) => v.length === 6 && new Set(v).size === 6 && v.every(i => G.M.get(i)) && foxLines(v).every(([a, b, c]) => (G.path(a, c) || []).some(e => e.b === b)) && !flat(G, v[0], v[2], v[4]);
+/** 図の中のメネラウスの形を全部、使いやすい順に。known は、比が分かっている辺の数 */
+Fig.foxes = G => {
+  const out = [], S = Fig.size(G.f), nm = i => G.M.get(i).name || '○', memo = new Map(), know = L => { const k = L.join(); if (!memo.has(k)) { const t = (a, b) => { const s = Fig.sideInfo(G, a, b); return !!s.text && !/[a-zA-Zα-ω]/.test(Fig.tex(s.text).replace(/\\(sqrt|frac)/g, '')); }; memo.set(k, [t(L[0], L[1]), t(L[1], L[2]), t(L[0], L[2])].filter(Boolean).length > 1 || (t2 => t2[0] && t2[0] === t2[1])([[L[0], L[1]], [L[1], L[2]]].map(e => Fig.sideInfo(G, ...e).tick))); } return memo.get(k); };
+  for (const O of G.pts) { const R = G.rays(O.id); for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) { if (R[i].on.length < 2 || R[j].on.length < 2 || Math.abs(Math.sin(R[i].th - R[j].th)) < .03) continue;
+    for (let a = 0; a < R[i].on.length; a++) for (let b = a + 1; b < R[i].on.length; b++) for (let c = 0; c < R[j].on.length; c++) for (let d = c + 1; d < R[j].on.length; d++) { let [m1, e1, m2, e2] = [R[i].on[a], R[i].on[b], R[j].on[c], R[j].on[d]]; const p = G.path(e1, m2), q = p && G.path(e2, m1); if (!q) continue; const s = new Set(p.slice(1).map(e => e.a)), x = q.slice(1).map(e => e.a).find(z => s.has(z)); if (!x) continue;
+      if (nm(e2) < nm(e1)) [m1, e1, m2, e2] = [m2, e2, m1, e1]; const verts = [O.id, m1, e1, x, e2, m2], L = foxLines(verts), k = L.map(know), n1 = k[0] + k[1] + k[2], n2 = k[0] + k[1] + k[3], way = n2 > n1 ? 2 : 1, P = [0, 2, 3, 4].map(z => G.M.get(verts[z])), known = Math.max(n1, n2), area = Math.abs(Fig.area(P)), t = { verts, way, known, P, area, kinds: known ? [`比が${known}つ分かる`] : [], why: [] };
+      t.name = `口${nm(O.id)}・耳${nm(e1)}, ${nm(e2)}`; t.why.push(Fig.foxText(G, verts, way)); t.score = known * 25 + 10 * Math.min(1, area / (S * S / 4)) - 12 * verts.filter(z => !G.M.get(z).name).length; out.push(t); } } }
+  return out.sort((a, b) => b.score - a.score); };
+Fig.foxText = (G, v, way) => { const r = roles(v, way), nm = i => G.M.get(i).name || '○', L = [r.P, r.X, r.Y].map(nm).join(''); return `△${[r.M, r.A, r.V].map(nm).join('')}と直線${L}`; };
+/** メネラウスの形を、書かれた長さ・印ごと独立した図にする。三角形の線と直線は way に合わせて色を分ける。名前のない交点には名前をつける（auto） */
+Fig.foxExtract = (f, v, o = {}) => {
+  const G = Fig.graph(f); if (!Fig.isFox(G, v)) return { reason: 'メネラウスの形になっていません' }; const e = Fig.extract(f, v, { circles: false }); if (e.reason) return e; const g = e.fig, r = roles(v, o.way), line = new Set([r.P, r.X, r.Y]);
+  for (const w of [v[1], v[5]]) { const S = G.path(v[3], w).map(z => z.segs[0]); Fig.addSeg(g, v[3], w, S.every(s => s.style === 'dash') ? 'dash' : 'solid'); const i = Fig.sideInfo(G, v[3], w); if (i.text) Fig.addLabel(g, { kind: 'len', a: v[3], b: w, text: i.text, ...(i.meas ? { meas: true } : {}) }); if (i.tick) Fig.addLabel(g, { kind: 'tick', a: v[3], b: w, n: i.tick }); if (i.para.length) Fig.addLabel(g, { kind: 'para', a: v[3], b: w, n: i.para[0] }); }
+  for (const [a, , c] of foxLines(v)) { const i = Fig.sideInfo(G, a, c); if (i.text && i.from.length === 1) Fig.addLabel(g, { kind: 'len', a, b: c, text: i.text, ...(i.meas ? { meas: true } : {}) }); } // 3点の両はしに書かれた、全体の長さ
+  g.segs.forEach(s => { s.color = line.has(s.a) && line.has(s.b) ? '#1d4ed8' : '#0f172a'; }); const auto = {}, all = Fig.clone(f); for (const p of g.points) if (!p.name) { p.name = auto[p.id] = Fig.nextName(all, 'PQRSTXYZ'); Fig.pt(all, p.id).name = p.name; }
+  g.title = 'メネラウスの形'; return { ...e, auto, legs: Fig.foxLegs(v, o.way), roles: r }; };
 /** 裏返し（左右）→ 回転（度、左回り） */
 Fig.transform = (f, { rot = 0, flip = false } = {}) => { const g = Fig.clone(f), P = g.points.length ? g.points : [{ x: 0, y: 0 }], cx = P.reduce((s, p) => s + p.x, 0) / P.length, cy = P.reduce((s, p) => s + p.y, 0) / P.length, c = Math.cos(rot / DEG), s = Math.sin(rot / DEG), mv = p => { const x = (flip ? -1 : 1) * (p.x - cx), y = p.y - cy; p.x = cx + c * x - s * y; p.y = cy + s * x + c * y; }; g.points.forEach(mv); g.labels.forEach(l => { if (l.kind === 'text') mv(l); if (l.ox !== undefined) { delete l.ox; delete l.oy; } }); g.circles.forEach(q => { if (q.arc) { let [a, b] = q.arc; if (flip) [a, b] = [Math.PI - b, Math.PI - a]; q.arc = [a + rot / DEG, b + rot / DEG]; } }); delete g.bg; return g; };
 /** 辺 a-b が下で水平になる回転角 */
