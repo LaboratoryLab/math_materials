@@ -21,7 +21,7 @@ const view = (s, w, h) => {
 };
 /* 文字の置き場所を決める道具。線・輪・ほかの文字を点の列で覚えておき、候補のうち空いていていちばん近い所に置く。空きがなければ置かない */
 const placer = g => {
-  const pts = [], dist = (c, w, h, q) => Math.hypot(Math.max(0, Math.abs(q[0] - c[0]) - w / 2), Math.max(0, Math.abs(q[1] - c[1]) - h / 2)), hw = t => ({ θ: .55, x: .52, y: .5, r: .4, 1: .5, O: .72, P: .7 })[t] * g.fs || [...t].reduce((a, c) => a + (/[A-ZＰ−=]/.test(c) ? .7 : c === '′' ? .25 : .52), 0) * g.fs;
+  const pts = [], dist = (c, w, h, q) => Math.hypot(Math.max(0, Math.abs(q[0] - c[0]) - w / 2), Math.max(0, Math.abs(q[1] - c[1]) - h / 2)), hw = t => ({ θ: .55, x: .52, y: .5, r: .4, 1: .5, O: .72, P: .7 })[t] * g.fs || [...t].reduce((a, c) => a + (/[A-ZＰ−=]/.test(c) ? .7 : /[(), ]/.test(c) ? .3 : c === '′' ? .25 : .52), 0) * g.fs;
   const o = {
     seg: (p, q, r = 2) => { const n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 5) || 1; for (let i = 0; i <= n; i++) pts.push([p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n, r]); return o; },
     arc: (c, R, a, b, r = 2) => { const n = Math.ceil(R * Math.abs(b - a) / 5) || 1; for (let i = 0; i <= n; i++) { const t = a + (b - a) * i / n; pts.push([c[0] + R * Math.cos(t), c[1] - R * Math.sin(t), r]); } return o; },
@@ -42,6 +42,8 @@ const labels = (g, L, o, R) => { const { fs, u } = g; return {
   r: (p, t, T) => { const n = [-(p[0] < o[0] ? -1 : 1) * Math.sin(t), -Math.abs(Math.cos(t))]; L.put(T, slide(a => Math.abs(a - .5) > .19 ? [] : run(10, i => { const e = fs * (.2 * Math.abs(n[0]) + .3 * Math.abs(n[1])) + 7 * u + i * 2; return [o[0] + (p[0] - o[0]) * a + n[0] * e, o[1] + (p[1] - o[1]) * a + n[1] * e, i * 2 + R * Math.abs(a - .5)]; })), { color: C.main, bold: true }); },
   /** 点の名前は、いつも点の斜め上（右半分では右上、左半分では左上） */
   name: (q, d, T, gap, color) => { const w = fs * (T.length > 1 ? .95 : .7); L.put(T, run(24, i => [0, 1].map(j => [q[0] + d * (gap * .72 + w / 2 + (j ? i * 2 : 0)), q[1] - gap * .72 - fs * .42 - (j ? 0 : i * 2), i * 2 + j])).flat(), { color, bold: true }, 1); },
+  /** 名前と座標。点の斜め上に置き、枠に入らないときは点の真上へ寄せる */
+  coord: (q, d, T, gap, color) => { const w = fs * [...T].reduce((a, c) => a + (/[PQ−]/.test(c) ? .7 : /[xy]/.test(c) ? .5 : .3), 0); L.put(T, run(31, j => run(14, i => [q[0] + d * (gap * .72 + w / 2 - j * w / 15), q[1] - gap * .72 - fs * .42 - i * 2, i * 3 + j * 2])).flat(), { color, bold: true }, 1); },
   /** 0 から t（ラジアン）までの角の弧と文字。文字は弧のすぐ外。小さい角では、文字が2辺の間に入る所まで弧を大きくする。at：文字を置く向き（度） */
   ang: (t, T, at, color = C.accent, k = 1) => { const A = Math.min(40 * u, R * .32) * k, wd = T.length > 1 ? .95 : .46, base = A + fs * (.2 + wd * .9), d = Math.max(base, (fs * wd + 4 * u) / Math.sin(Math.min(t, Math.PI) / 2)), a = (at ?? Math.min(t / RD / 2, 50)) * RD;
     L.ok = false; if (d < R - RING - fs * .4) L.put(T, run(60, i => i - (d > base ? 30 : 0)).map(e => [o[0] + (d + e) * Math.cos(a), o[1] - (d + e) * Math.sin(a), Math.abs(e)]), { color, bold: true }, 1);
@@ -62,7 +64,7 @@ function drawDef(g, s) {
   L.disc(p, RING); const Z = go ? M.point(th + (180 - 2 * th) * mv, r) : null; if (Z) { L.disc(px(Z), 10 * u).seg(o, px(Z)).seg(px(Z), [px(Z)[0], o[1]]).seg([px(Z)[0], o[1]], o, 3); }
   tri(g, x, y, st > .5 && st < 1.5 && x > 0 ? YEL : C.main, st > .5 && st < 1.5 && x > 0 ? .7 : .14, d1);
   g.seg([0, 0], P, { color: C.main, w: 4 }); if (d1 > 0) { g.seg(P, [x, y * (1 - d1)], { color: C.max, w: 6 }); if (d1 > .6) st > 2.5 && Math.abs(x) * g.kx > 24 * u ? g.arrow([0, 0], [x, 0], { color: C.min, w: 6, head: 3 }) : g.seg([0, 0], [x, 0], { color: C.min, w: 6 }); }
-  // 段階3：鋭角のときは、P を鈍角の側まで動かして見せる。x は右向きから左向きへ変わる
+  // 段階3：鋭角のときは、P と y 軸について対称な点 Q を鈍角の側にとり、座標と 180°−θ の角を示す
   if (Z) { tri(g, Z[0], Z[1], PX, .12); g.arc([0, 0], r, t, t + (Math.PI - 2 * t) * mv, { color: PX, w: 5 }).seg([0, 0], Z, { color: PX, w: 3 }).seg([Z[0], 0], Z, { color: C.max, w: 5 }); if (Math.abs(Z[0]) * g.kx > 24 * u) g.arrow([0, 0], [Z[0], 0], { color: C.min, w: 6, head: 3 }); g.pt(...Z, { r: 7, color: PX }); }
   // 段階4：半径1の半円。小さい三角形は相似
   if (inn > 0 && r > 1.05) { const [a, b] = M.point(th, 1); g.arc([0, 0], 1, 0, Math.PI, { color: C.gold, w: 3, op: inn }); tri(g, a, b, YEL, .8, inn); g.seg([a, 0], [a, b], { color: C.max, w: 3.6, op: inn }).pt(a, b, { r: 7, color: C.gold }); L.arc(o, g.kx, 0, Math.PI).disc(px([a, b]), 8 * u).seg([g.X(a), o[1]], px([a, b])).put('1', run(20, i => [g.X(1) + fs * .1 + i, o[1] + fs * .72, i]), { color: C.gold, bold: true }, 1); }
@@ -70,9 +72,10 @@ function drawDef(g, s) {
   if (th > 0) N.ang(t, 'θ');
   if (st > .5 && st < 1.5 && th > 90 && th < 180) { const A = Math.min(40 * u, R * .32) * .8, q = (180 - th) * RD; g.arc([0, 0], A / g.kx, t, Math.PI, { color: C.gray, w: 3 }); L.put('180°−θ', run(30, i => [o[0] - (A + fs * 1.9 + i * 3) * Math.cos(Math.min(q / 2, .45)), o[1] - (A + fs * 1.9 + i * 3) * Math.sin(Math.min(q / 2, .45)), i]), { color: C.gray, bold: true }, 0); }
   if (xy) { N.y(p[0], p[1], dir); N.x(p[0], 'x'); } else if (d1 > .6 && Math.abs(p[0] - o[0]) > fs * 1.6) L.put('H', [[p[0], o[1] + fs * .72, 0]], { color: C.ink, bold: true }, 1);
-  if (mv > .6 && Z) { N.y(px(Z)[0], px(Z)[1], -1); N.x(px(Z)[0], 'x'); }
-  if (mv > .6 && inn < .3 && R > fs * 5) for (const q of [-1, 1]) L.put(q < 0 ? 'xは負' : 'xは正', [[o[0] + q * R * .72, o[1] + fs * 1.75, 0]], { color: C.min, bold: true, size: .85 }, 0);
-  N.r(p, t, 'r'); g.pt(x, y, { color: C.accent, r: 9 }); N.name(p, dir, 'P', RING + 4, C.accent);
+  if (mv > .6 && Z) { N.y(px(Z)[0], px(Z)[1], -1); N.x(px(Z)[0], '−x'); }
+  N.r(p, t, 'r'); g.pt(x, y, { color: C.accent, r: 9 });
+  const at = mv > .6 && inn < .3 && th % 90; if (at) N.coord(p, dir, 'P(x, y)', RING + 4, C.accent); else N.name(p, dir, 'P', RING + 4, C.accent);
+  if (at && Z) { N.coord(px(Z), -1, 'Q(−x, y)', 12 * u, PX); if (mv === 1) { const a = Math.PI - t, q = Math.min(40 * u, R * .32) + fs * 1.5; g.arc([0, 0], q / g.kx, 0, a, { color: PX, w: 2.6 }); L.arc(o, q, 0, a, 1); L.ok = false; for (const size of [1, .85]) if (!L.ok) L.put('180°−θ', run(Math.max(1, Math.round((R - q - fs) / 2)), i => run(29, j => { const b = a * (.45 + (j < 21 ? j : 20 - j) * .025), d = q + fs * .6 + i * 2; return [o[0] + d * Math.cos(b), o[1] - d * Math.sin(b), i * 2 + (j < 21 ? Math.abs(j - 6) / 2 : j)]; })).flat(), { color: PX, bold: true, size }, 1); } }
 }
 /* 180°−θ：y 軸で折り返す */
 function drawSym(g, s) {
@@ -119,8 +122,10 @@ function drawEq(g, s) {
 }
 /* 段階の説明 */
 const F3 = '$\\sin\\theta=\\dfrac{y}{r},\\ \\cos\\theta=\\dfrac{x}{r},\\ \\tan\\theta=\\dfrac{y}{x}$', UNIT = '半径を $1$ にしても、三角形は相似なので比は同じ。$r=1$ なら $\\sin\\theta=y,\\ \\cos\\theta=x$ になる。';
+/* 鈍角の側の定義：P と対称な点 Q の座標を、同じ式に入れる。式の途中では行を切らない */
+const EXT = '$\\mathrm{P}$ と対称な点 $\\mathrm{Q}(-x,\\ y)$ の角は $180^\\circ-\\theta$。鈍角も同じ式で決める。${\\sin(180^\\circ-\\theta)=\\dfrac{y}{r}}$、${\\cos(180^\\circ-\\theta)=\\dfrac{-x}{r}}$、${\\tan(180^\\circ-\\theta)=\\dfrac{y}{-x}}$';
 const STEP = {
-  def: s => { const k = M.kind(s.th), e = k === 0 || k === 4; if (k === 1) return ['三角比を、点 $\\mathrm{P}$ の座標で表したい。まず $\\theta$ が鋭角のときを考える。', '垂線 $\\mathrm{PH}$ を下ろす。直角三角形 $\\mathrm{OPH}$ で $\\sin\\theta=\\dfrac{\\mathrm{PH}}{\\mathrm{OP}},\\ \\cos\\theta=\\dfrac{\\mathrm{OH}}{\\mathrm{OP}}$', `$\\mathrm{OP}=r,\\ \\mathrm{OH}=x,\\ \\mathrm{PH}=y$ だから、座標で書くと ${F3}`, '鈍角でも同じ式を使う。$\\mathrm{P}$ が左へ移ると $x$ は負になり、$\\cos$ と $\\tan$ は負。$y$ は正のままなので $\\sin$ は正。', UNIT];
+  def: s => { const k = M.kind(s.th), e = k === 0 || k === 4; if (k === 1) return ['三角比を、点 $\\mathrm{P}$ の座標で表したい。まず $\\theta$ が鋭角のときを考える。', '垂線 $\\mathrm{PH}$ を下ろす。直角三角形 $\\mathrm{OPH}$ で $\\sin\\theta=\\dfrac{\\mathrm{PH}}{\\mathrm{OP}},\\ \\cos\\theta=\\dfrac{\\mathrm{OH}}{\\mathrm{OP}}$', `$\\mathrm{OP}=r,\\ \\mathrm{OH}=x,\\ \\mathrm{PH}=y$ だから、座標で書くと ${F3}`, EXT, UNIT];
     return ['三角比を、点 $\\mathrm{P}$ の座標で表したい。', e ? '$\\mathrm{P}$ が $x$ 軸の上にあり、直角三角形ができない。辺の比では決められない。' : k === 2 ? '$\\mathrm{H}$ が $\\mathrm{O}$ に重なり、直角三角形ができない。辺の比では決められない。' : '鈍角 $\\theta$ は、直角三角形 $\\mathrm{OPH}$ の角にならない（$\\mathrm{O}$ の角は $180^\\circ-\\theta$）。辺の比では決められない。', `そこで、鋭角のときの式を座標のまま使う。${F3}`,
       e ? `$\\mathrm{P}$ の座標は $(${k ? '-r' : 'r'},\\ 0)$。$\\sin\\theta=0,\\ \\cos\\theta=${k ? '-1' : '1'},\\ \\tan\\theta=0$` : k === 2 ? '$\\mathrm{P}$ の座標は $(0,\\ r)$。$\\sin\\theta=1,\\ \\cos\\theta=0$。$\\tan\\theta$ は分母が $0$ になるので、値がない。' : '$\\mathrm{P}$ は $y$ 軸の左にあるので $x$ は負。よって $\\cos\\theta$ と $\\tan\\theta$ は負。$y$ は正なので $\\sin\\theta$ は正。', UNIT]; },
   sym: s => { const k = M.kind(s.th), q = '$180^\\circ-\\theta$ の点は、$\\mathrm{P}$ からみてどこにあるか。'; if (k === 2) return [q, '$180^\\circ-90^\\circ=90^\\circ$ なので、$\\mathrm{P}\'$ は $\\mathrm{P}$ と同じ点。', '$y$ 軸で折り返しても、点は動かない。', '$\\sin$ はどちらも $\\sin90^\\circ=1$', '$x=0$ なので、$\\cos$ はどちらも $0$。$\\tan$ は値がない。'];
