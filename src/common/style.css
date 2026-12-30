@@ -130,4 +130,4 @@ main button{position:relative;z-index:1}main button .katex{pointer-events:none}/
 @media(max-width:600px){section .q{overflow-x:auto;overflow-y:hidden}section .q .katex{font-size:1em}section{padding-left:.75rem;padding-right:.75rem}section ol{padding-left:1.2rem}details table,section .q table{display:block;max-width:100%;overflow-x:auto}details td,details th{padding:.2rem .38rem}details td .katex{white-space:nowrap}}
 @media(max-width:899px){.steps{flex-direction:column;align-items:stretch;padding:.4rem .6rem}.scap{font-size:1rem;min-height:3.2em;align-items:flex-start}.sbtn .sc{margin-left:auto}}
 /* 文中の分数が、上下の行やボタンにくっつかないように */
-.pb .katex .base,.scap .katex .base,.explain .katex .base,.q .katex .base,.hb .katex .base{margin-top:.18em;margin-bottom:.18em}
+.pb .katex .katex-base,.scap .katex .katex-base,.explain .katex .katex-base,.q .katex .katex-base,.hb .katex .katex-base{margin-top:.18em;margin-bottom:.18em}
