@@ -116,7 +116,7 @@ MA.define({
   ],
   thumb: { pop: 'two', k: 16, st: 5 }, thumbPlot: 0,
   readout: s => { const P = M.pop(s.pop); return [
-    ['母集団', `$m=${num(P.m)},\\ \\sigma=${{ flat: '\\sqrt{\\tfrac{35}{12}}', skew: '\\sqrt2', two: '2' }[s.pop]}${s.pop === 'two' ? '' : eq(P.sd, 3)}$`, C.main],
+    ['母集団', `$m=${num(P.m)},\\ \\sigma=${{ flat: '\\sqrt{\\frac{35}{12}}', skew: '\\sqrt2', two: '2' }[s.pop]}${s.pop === 'two' ? '' : eq(P.sd, 3)}$`, C.main],
     ...(s.m === 'draw' && s.st >= 5 ? [[`ボール$${M.SETS}$個の平均`, `$${num(M.draws(s.pop, s.k).m, 2)}$`, C.max]] : [])]; },
   table: (s, on) => {
     if (s.m === 'draw') { if (s.st < 5) return null; const P = M.pop(s.pop); return { head: ['$n$', 'ボールの標準偏差', '$\\dfrac{\\sigma}{\\sqrt n}$'],

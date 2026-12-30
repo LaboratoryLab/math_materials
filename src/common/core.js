@@ -44,11 +44,11 @@ MA.shift = (v, p, d = 2) => { const z = MA.round(p, d); return z === 0 ? v : z >
 MA.clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 MA.range = (a, b, s = 1) => { const r = []; const n = Math.round((b - a) / s); for (let i = 0; i <= n; i++) r.push(MA.round(a + i * s, 9)); return r; };
 
-/* ---------- 文中の数式 $...$ → KaTeX ---------- */
+/* ---------- 文中の数式 $...$ → KaTeX。文中でも \displaystyle にして、\frac と書いても分数を小さくしない（分数の中の分数・指数の中は小さいまま） ---------- */
 const cache = new Map();
 MA.tex = (t, display = false) => {
   const k = (display ? 'D' : 'I') + t; if (cache.has(k)) return cache.get(k);
-  const h = root.katex.renderToString(t, { displayMode: display, throwOnError: true, strict: false });
+  const h = root.katex.renderToString(display ? t : '\\displaystyle ' + t, { displayMode: display, throwOnError: true, strict: false });
   if (cache.size > 3000) cache.clear(); cache.set(k, h); return h;
 };
 MA.html = s => String(s).replace(/\$\$([\s\S]+?)\$\$/g, (_, t) => MA.tex(t, true)).replace(/\$([^$]+?)\$/g, (_, t) => MA.tex(t));
