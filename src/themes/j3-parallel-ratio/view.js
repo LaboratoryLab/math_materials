@@ -93,7 +93,7 @@ const view = (s, w, h) => {
 const draw = (g, s) => ({ in: drawIn, out: drawOut, three: drawThree })[s.k](g, s);
 
 /* ---------- 文 ---------- */
-const tr = t => `\\triangle${R(t)}`, SIM = (a, b) => `$${tr(a)}$∽$${tr(b)}$`, AN = t => `\\angle${R(t)}`, rt = (...a) => a.map(R).join(':'), box = t => `{${t}}`;
+const tr = t => `\\triangle${R(t)}`, SIM = (a, b) => `$${tr(a)}$∽$${tr(b)}$`, AN = t => `\\angle${R(t)}`, rt = (...a) => `{${a.map(R).join(':')}}`, box = t => `{${t}}`;
 const ALL = `$${box(`${rt('AD', 'AB')}=${rt('AE', 'AC')}=${rt('DE', 'BC')}`)}$`, times = s => { const [a, b] = M.ratio(12, s.d); return b === 1 ? `$${a}$` : `$\\dfrac{${a}}{${b}}$`; };
 const STEPS = {
   in: s => [
@@ -118,15 +118,17 @@ const STEPS = {
 const MS = { in: [0, 4200, 3200, 2800, 3400, 6000], out: [0, 6000, 3400, 5000], three: [0, 2400, 1400, 3200, 5200] }, only = (...k) => s => k.includes(s.k);
 const cm = v => `${num(v, 2)}\\,${R('cm')}`, fr = (a, b, [p, q]) => `$\\dfrac{${num(a, 2)}}{${num(b, 2)}}${+p === a && +q === b ? '' : `=${q === 1 ? p : `\\dfrac{${p}}{${q}}`}`}$`, cell = (k, a, b, v) => ({ calc: k, label: `$\\dfrac{${R(a)}}{${R(b)}}$`, value: v });
 
+/** 短い式を、前後のかっこ・句読点・単位とひとまとまりにして、その途中で行が折れないようにする */
+const nz = x => x.replace(/（?\$[^$]+\$(?: ?(?:cm[²³]?|個|匹))?[、。）]*/g, m => m.replace(/\\(?:mathrm|,|!)|[{}\\$]/g, '').length > 18 ? m : `<span style="white-space:nowrap">${m}</span>`);
 MA.define({
   id: 'j3-parallel-ratio', subject: 'J3', unit: '相似な図形',
   title: '三角形と比・平行線と比',
   lead: '平行線があると相似な三角形ができる。取り出して向きをそろえ、対応する辺を見つけて比の式をつくる。',
-  problem: s => ({
-    in: `$${tr('ABC')}$ は $${box(R('AB') + '=12')}$、$${box(R('AC') + '=15')}$、$${box(R('BC') + '=18')}$（$${R('cm')}$）。点 $${R('D')}$、$${R('E')}$ は辺 $${R('AB')}$、$${R('AC')}$ 上の点で、$${PAR}$ である。$${R('AD')}$ の長さから $${R('AE')}$、$${R('DE')}$ を求めなさい。`,
-    out: `$${tr('ABC')}$ は $${box(R('AB') + '=12')}$、$${box(R('AC') + '=15')}$、$${box(R('BC') + '=18')}$（$${R('cm')}$）。点 $${R('D')}$、$${R('E')}$ は $${R('BA')}$、$${R('CA')}$ の延長上の点で、$${PAR}$ である。$${R('AD')}$ の長さから $${R('AE')}$、$${R('DE')}$ を求めなさい。`,
+  problem: s => nz(({
+    in: `$${tr('ABC')}$ は $${box(R('AB') + '=12')}$、$${box(R('AC') + '=15')}$、<span style="white-space:nowrap">$${box(R('BC') + '=18')}$（$${R('cm')}$）。</span>点 $${R('D')}$、$${R('E')}$ は辺 $${R('AB')}$、$${R('AC')}$ 上の点で、$${PAR}$ である。$${R('AD')}$ の長さから $${R('AE')}$、$${R('DE')}$ を求めなさい。`,
+    out: `$${tr('ABC')}$ は $${box(R('AB') + '=12')}$、$${box(R('AC') + '=15')}$、<span style="white-space:nowrap">$${box(R('BC') + '=18')}$（$${R('cm')}$）。</span>点 $${R('D')}$、$${R('E')}$ は $${R('BA')}$、$${R('CA')}$ の延長上の点で、$${PAR}$ である。$${R('AD')}$ の長さから $${R('AE')}$、$${R('DE')}$ を求めなさい。`,
     three: `平行な3直線 $\\ell,\\ m,\\ n$ に、2直線がそれぞれ点 $${box([..."ABC"].map(R).join(',\\ '))}$ と点 $${box([..."PQR"].map(R).join(',\\ '))}$ で交わっている。$${box(rt('AB', 'BC') + '=' + rt('PQ', 'QR'))}$ といえるか。`
-  })[s.k],
+  })[s.k]),
   vary: s => s.k === 'three' ? `直線 $m$ の位置（$${rt('AB', 'BC')}$）と、直線 $${R('PR')}$ の傾き` : `$${R('AD')}$ の長さ（$${R('D')}$ の位置）を $3\\,${R('cm')}$ から $9\\,${R('cm')}$ まで`,
   params: [
     { key: 'k', type: 'choice', pick: true, label: '問い', init: 'in', options: [['in', '三角形の中'], ['out', '砂時計の形'], ['three', '3本の平行線']] },
@@ -140,7 +142,7 @@ MA.define({
     const o = s.k === 'in' ? 1 : -1, D = M.tri(s.d, o).D; return [{ x: D[0], y: D[1], name: '点Dを動かす', move: (x, y) => ({ d: 12 * (1 - y / M.H) * o }) }]; } }],
   readout: s => {
     if (s.k === 'three') { const r = M.ratio(s.m, 12 - s.m).join(':'); return s.st < 3 ? [] : [[`$${rt('AB', 'BC')}$`, `$${r}$`, COL.l], [`$${rt('PQ', 'QR')}$`, `$${r}$`, COL.r]]; }
-    if (s.st < 2) return []; const q = M.tri(s.d), k = `\\dfrac{${s.d}}{12}`; return [[`$${R('AE')}$`, `$15\\times${k}=${cm(q.AE)}$`, COL.r], [`$${R('DE')}$`, `$18\\times${k}=${cm(q.DE)}$`, COL.b]]; },
+    if (s.st < 2) return []; const q = M.tri(s.d), k = `\\dfrac{${s.d}}{12}`, tall = '\\rule[-1.1em]{0em}{2.9em}'; /* 見えない縦線。上下の行の分数がくっつかないように、行を高くする */ return [[`$${R('AE')}${tall}$`, `$15\\times${k}=${cm(q.AE)}$`, COL.r], [`$${R('DE')}${tall}$`, `$18\\times${k}=${cm(q.DE)}$`, COL.b]]; },
   table: (s, on) => {
     const q = M.tri(s.d), a = M.ratio(s.d, 12), b = M.ratio(s.d, 12 - s.d), c1 = cell('ab', 'AD', 'AB', fr(s.d, 12, a)), c3 = cell('bc', 'DE', 'BC', fr(q.DE, 18, a));
     if (s.k === 'in' && s.st >= 5) return { head: ['分けた2つの部分', '対応する辺'], rows: [[cell('db', 'AD', 'DB', fr(s.d, 12 - s.d, b)), c1], [cell('ec', 'AE', 'EC', fr(q.AE, q.EC, b)), c3]], note: ['db', 'ec', 'ab', 'bc'].every(on) ? `$${box(rt('AD', 'DB') + '=' + rt('AE', 'EC'))}$、$${box(rt('DE', 'BC') + '=' + rt('AD', 'AB'))}$` : '' };
@@ -163,7 +165,7 @@ MA.define({
       a: `<p>$${box(R('AE') + '\\,/\\!/\\,' + R('BC'))}$ だから ${SIM('AFE', 'CFB')}</p><p>$${R('BC')}=${R('AD')}$ で、$${rt('AE', 'AD')}=2:5$ だから $${rt('AF', 'FC')}=${rt('AE', 'CB')}=2:5$</p><p>$${rt('EF', 'FB')}=2:5$ だから $${R('BF')}=14\\times\\dfrac{5}{7}=10\\,(${R('cm')})$</p>` },
     { level: '発展', q: `$${box(R('AB') + '=10\\,' + R('cm'))}$、$${box(R('DC') + '=15\\,' + R('cm'))}$、$${box(R('AB') + '\\,/\\!/\\,' + R('DC'))}$ の台形 $${R('ABCD')}$ がある。対角線 $${R('AC')}$ と $${R('BD')}$ の交点 $${R('E')}$ を通り、$${R('AB')}$ に平行な直線をひき、辺 $${R('BC')}$ との交点を $${R('F')}$ とする。$${R('EF')}$ の長さを求めなさい。`, hint: `まず砂時計の形から $${rt('BE', 'ED')}$ を求める。次に $${tr('BCD')}$ の中で $${R('EF')}$ を見る。`,
       a: `<p>$${tr('ABE')}$∽$${tr('CDE')}$ だから $${rt('BE', 'ED')}=${rt('AB', 'CD')}=10:15=2:3$</p><p>$${tr('BCD')}$ で $${box(R('EF') + '\\,/\\!/\\,' + R('DC'))}$ だから $${rt('EF', 'DC')}=${rt('BE', 'BD')}=2:5$</p><p>$${R('EF')}=15\\times\\dfrac{2}{5}=6\\,(${R('cm')})$</p>` }
-  ],
+  ].map(e => ({ ...e, q: nz(e.q) })),
   thumb: { st: 2, d: 6 }
 });
 })();

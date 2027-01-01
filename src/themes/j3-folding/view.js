@@ -8,9 +8,11 @@ const fr = v => MA.frac(v), dec = v => Number.isInteger(MA.round(v * 2, 6)) ? nu
 
 /* ---------- 部品 ---------- */
 const px = (g, v) => v * g.fs / g.kx; // 文字の大きさを1とした長さ
+/** 持ち手の輪（半径18px）の外に文字を置くときの、点からの間（文字の大きさを1とする） */
+const far = g => 19 / g.fs + .5;
 /** 頂点の文字。点から見て a°（画面の向き）の所に置く */
 const name = (g, p, a, t, color = C.ink, gap = .95) => { const v = unit(a); g.text(p[0], p[1], t, { fixed: true, anchor: 'm', dx: v[0] * gap * g.fs * (t.length > 1 ? 1.15 : 1), dy: -v[1] * gap * g.fs, color, ...B }); };
-const side = (g, p, q, t, from, color, o = {}) => g.side(p, q, t, { from, color, ...B, size: 1.12, gap: 5 * g.u, ...o });
+const side = (g, p, q, t, from, color, o = {}) => g.side(p, q, t, { from, color, ...B, size: 1.12, gap: 8 * g.u, ...o });
 /** 等しい長さの印（n 本） */
 const tick = (g, p, q, n, color, k = .5) => { const l = dist(p, q), d = sub(q, p).map(v => v / l), e = [-d[1], d[0]], h = px(g, .36), c = lerp(p, q, k); for (let i = 0; i < n; i++) { const m = add(c, d, px(g, .32) * (i - (n - 1) / 2)); g.seg(add(m, e, h), add(m, e, -h), { color, w: 3 }); } };
 const chev = (g, p, q, k, color) => { const l = dist(p, q), d = sub(q, p).map(v => v / l), e = [-d[1], d[0]], m = lerp(p, q, k), a = px(g, .42), o = add(m, d, -a); g.poly([add(o, e, a * .8), m, add(o, e, -a * .8)], { close: false, color, w: 3 }); };
@@ -81,7 +83,7 @@ const drawF = (g, s) => {
     if (v === 1) { side(g, r.C, E, 'x', mid, COL.x, { size: 1.25 }); side(g, E, D, ten, mid, COL.eq); side(g, F, r.C, num(r.fc), mid, COL.fc, { at: .6 }); if (!last) g.seg(E, F, { color: C.ink, w: 3, dash: true }); } }
 
   /* 点と名前 */
-  const nm = [[A, 'A'], [r.B, 'B'], [r.C, 'C'], [D, 'D', undefined, n ? OLD : C.ink], [E, 'E', n === 7 ? 32 : 0], [F, last ? "F(D')" : 'F', -90, undefined, n === 7 ? 1.6 : undefined]];
+  const nm = [[A, 'A'], [r.B, 'B'], [r.C, 'C'], [D, 'D', undefined, n ? OLD : C.ink], [E, 'E', n === 7 ? 32 : 0, undefined, n === 7 ? far(g) : undefined], [F, last ? "F(D')" : 'F', -90, undefined, n === 7 ? 1.6 : undefined]];
   const show = zoom ? [[r.C, 'C', -45], [E, 'E', 60], [F, 'F', 215]] : nm.filter(x => x[1] !== 'D' || !going(f));
   (zoom ? [] : [E]).map(to).forEach(p => g.pt(p[0], p[1], { r: 5 })); if (!zoom && !(n === 7 && !last)) { const p = to(F); g.pt(p[0], p[1], { r: 5 }); }
   if (n === 7 && !last) { g.pt(F[0], F[1], { r: 6.5, open: true, color: C.ink }); g.pt(r.T[0], r.T[1], { r: 6.5, color: COL.eq }); const v = sub(lerp(A, E, dist(A, r.T) / (dist(A, r.T) + dist(E, r.T))), r.T); name(g, r.T, M.ang(v), "D'", COL.eq, 1.45); // 直角の二等分線の向き（紙の内側）
@@ -157,6 +159,8 @@ const STEPS = {
     `$x^2+${h * h}=${w * w}-${2 * w}x+x^2$ から $${2 * w}x=${w * w - h * h}$<br>$${R('AF')}=${tc('x', `x=${fr(r.x)}`)}$、$${R('FB=FD')}=${tc('eq', fr(r.y))}$`]; }
 };
 const size = (key, q, init) => ({ key, type: 'choice', label: '紙の大きさ', init, options: M.SIZE[q].map(([h, w], i) => [i, `縦 $${h}$・横 $${w}$`]), onset: () => ({ k: 0 }), when: s => s.q === q });
+/** 短い式を、前後のかっこ・句読点・単位とひとまとまりにして、その途中で行が折れないようにする */
+const nz = x => x.replace(/（?\$[^$]+\$(?: ?(?:cm[²³]?|個|匹))?[、。）]*/g, m => m.replace(/\\(?:mathrm|,|!)|[{}\\$]/g, '').length > 18 ? m : `<span style="white-space:nowrap">${m}</span>`);
 MA.define({
   id: 'j3-folding', subject: 'J3', unit: '三平方の定理',
   title: '折り返した長方形と三平方の定理',
@@ -191,7 +195,7 @@ MA.define({
       a: '<p>$\\mathrm{C}$ が移った点を $\\mathrm{C\'}$、$\\mathrm{AD}$ と $\\mathrm{BC\'}$ の交点を $\\mathrm{F}$ とすると、重なった部分は $\\triangle\\mathrm{FBD}$ で $\\mathrm{FB=FD}$</p><p>$\\mathrm{AF}=x\\,\\mathrm{cm}$ とすると $x^2+6^2=(18-x)^2$ から $36x=288$、$x=8$</p><p>$\\mathrm{FD}=10\\,\\mathrm{cm}$ を底辺とみると高さは $\\mathrm{AB}=6\\,\\mathrm{cm}$。面積は $\\dfrac12\\times10\\times6=30\\,(\\mathrm{cm}^2)$</p>' },
     { level: '発展', q: '$\\mathrm{AB}=8\\,\\mathrm{cm}$、$\\mathrm{BC}=16\\,\\mathrm{cm}$ の長方形 $\\mathrm{ABCD}$ の紙を、頂点 $\\mathrm{B}$ が頂点 $\\mathrm{D}$ に重なるように折った。折り目と辺 $\\mathrm{AD}$、$\\mathrm{BC}$ の交点をそれぞれ $\\mathrm{P}$、$\\mathrm{Q}$ とする。線分 $\\mathrm{QC}$ と、折り目 $\\mathrm{PQ}$ の長さを求めなさい。', hint: '$\\mathrm{BQ}$ と $\\mathrm{DQ}$ が重なる。$\\mathrm{P}$ から $\\mathrm{BC}$ に垂線をひく。',
       a: '<p>$\\mathrm{QC}=x\\,\\mathrm{cm}$ とすると $\\mathrm{DQ=BQ}=16-x$。$\\triangle\\mathrm{DQC}$ で $x^2+8^2=(16-x)^2$ から $x=6$</p><p>折って重なる角と錯角から $\\angle\\mathrm{DQP}=\\angle\\mathrm{BQP}=\\angle\\mathrm{DPQ}$。よって $\\mathrm{DP=DQ}=10$、$\\mathrm{AP}=6$</p><p>$\\mathrm{P}$ から $\\mathrm{BC}$ に垂線 $\\mathrm{PH}$ をひくと $\\mathrm{PH}=8$、$\\mathrm{HQ}=16-6-6=4$</p><p>$\\mathrm{PQ}=\\sqrt{8^2+4^2}=4\\sqrt5$</p><p>答え：$\\mathrm{QC}=6\\,\\mathrm{cm}$、$\\mathrm{PQ}=4\\sqrt5\\,\\mathrm{cm}$</p>' }
-  ],
+  ].map(e => ({ ...e, q: nz(e.q) })),
   thumb: { st: 3 }
 });
 })();

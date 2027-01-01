@@ -69,7 +69,7 @@ function draw(g, s) {
     const a = prog(st, 6, .45, .95), b = prog(st, 7, .1, .9); arm(Math.PI / 2 * (1 - a), a === 1, r.x, `+${T.r}`, T.x, COL.all, COL.x); if (b) arm(Math.PI * b, b === 1, r.neg, `-${T.r}`, T.neg, COL.neg, COL.neg); g.pt(-h, 0, { r: 5.5 }); }
 }
 
-const ON = [[6, 16], [4, 9], [3, 10]];
+const ON = [[6, 16], [4, 9], [3, 10]], nb = t => `<span style="white-space:nowrap">${t}</span>`; // nb：途中で行を折らない
 MA.define({
   id: 'j3-complete-square', subject: 'J3', unit: '二次方程式',
   title: '二次方程式と平方の形',
@@ -84,9 +84,9 @@ MA.define({
       `左の1枚を $90^\\circ$ 回して、正方形の上へ移す。切って動かしただけなので、面積は $${q}$ のまま。`,
       `角が1か所欠けた正方形になった。欠けた所は、1辺が $${tc('add', T.h)}$ の正方形。$x$ が分からなくても、面積は決まる。`,
       `両辺に $${p % 2 ? `\\left(${T.h}\\right)^2` : T.h + '^2'}=${tc('add', T.sq)}$ をたすと、1辺が $${sum}$ の正方形。<br>$\{${tc('x', 'x^2')}+${tc('p', PX(p))}+${tc('add', T.sq)}=${q}+${tc('add', T.sq)}}$`,
-      `$${p % 2 ? `\\left(${sum}\\right)` : `(${sum})`}^2=${T.R}$ で、1辺は正だから $${sum}=${tc('all', T.r)}$。<br>よって $x=-${T.h}+${T.r}${T.one ? '=' + T.x : p % 2 ? '=' + T.x : ''}$`,
+      `$${p % 2 ? `\\left(${sum}\\right)` : `(${sum})`}^2=${T.R}$ で、1辺は正だから $\{${sum}=${tc('all', T.r)}}$。<br>よって ${nb(`$x=-${T.h}+${T.r}${T.one ? '=' + T.x : p % 2 ? '=' + T.x : ''}$`)}`,
       `下の辺を数直線に重ね、左の辺を右へ倒す。$x$ は、$-${T.h}$ から右へ $${tc('all', T.r)}$ 進んだ数。`,
-      `2乗して $${T.R}$ になる数は $${tc('neg', '-' + T.r)}$ もある。$${sum}=-${T.r}$ から $x=${T.neg}$。<br>負の数は長さにならないので、正方形の図には出ない。`]; } },
+      `2乗して $${T.R}$ になる数は $${tc('neg', '-' + T.r)}$ もある。$\{${sum}=-${T.r}}$ から ${nb(`$x=${T.neg}$。`)}<br>負の数は長さにならないので、正方形の図には出ない。`]; } },
     { key: 'q', label: '右辺の数', name: '右辺の数', min: M.Q[0], max: M.Q[1], step: 1, init: 16, marks: [5, 10, 16, 21] }
   ],
   plots: [{ ratio: .9, view, draw }],

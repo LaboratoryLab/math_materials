@@ -1,11 +1,13 @@
 (() => {
-const { C, num, prog, poly, frac } = MA, M = MA.math['j3-parabola-line'], R = t => `\\mathrm{${t}}`, T = t => `\\triangle${R(t)}`;
+const { C, num, prog, poly, frac, clamp } = MA, M = MA.math['j3-parabola-line'], R = t => `\\mathrm{${t}}`, T = t => `\\triangle${R(t)}`;
 const COL = { tri: C.main, pab: C.max, base: C.min, h: C.accent, par: C.gold, move: C.sub, curve: '#475569' };   // △OAB／△PAB／底辺／高さ／平行な直線／傾きの「右へ・上へ」／放物線
 const N = s => Math.ceil((s.st || 0) - 1e-6), B = { bold: true }, xOf = s => s['x' + s.f], col = (c, t) => `\\textcolor{${c}}{${t}}`;
 const put = (g, p, t, dx, dy, o = {}) => g.text(p[0], p[1], t, { fixed: true, dx: dx * g.fs, dy: dy * g.fs, ...o });
 const pr = p => `(${num(p[0])},\\ ${num(p[1])})`, LN = r => poly([r.m, r.n], 'x', frac), PAR = r => poly([r.m, 0], 'x', frac), FX = r => poly([r.a, 0, 0], 'x', frac);
 
 /* ---------- 部品 ---------- */
+/** 持ち手の輪（半径18px）の外に文字を置くときの、点からの間（文字の大きさを1とする） */
+const far = g => 19 / g.fs + .6;
 /** 平行の印（＞）。d は図の座標での向き */
 const mark = (g, p, m, color, k = 1) => { const l = Math.hypot(1, m), d = [1 / l, m / l], a = .42 * k * g.fs / g.kx, e = s => [p[0] - d[0] * a * .6 - s * d[1] * a * .8, p[1] - d[1] * a * .6 + s * d[0] * a * .8]; g.poly([e(1), [p[0] + d[0] * a * .6, p[1] + d[1] * a * .6], e(-1)], { close: false, color, w: 2.6 * k }); };
 /** 頂点 v から直線 AB への高さ。足が線分 AB の外なら、底辺を破線でのばす。u：かき進み */
@@ -62,16 +64,21 @@ const drawEq = (g, s) => {
   if (n >= 3 && prog(st, n, .9, 1) === 1) { const z = LINE[s.f]; put(g, [z[0], z[0] * m], `y=${TXT[s.f]}`, z[1], z[2], { ...B, color: COL.par }); }
   if (n === 5) { const k = prog(st, 5, .1, .8); g.seg(Q, [Q[0], Q[1] * (1 - k)], { color: C.ink, w: 2.2, dash: true }).seg(Q, [Q[0] * (1 - k), Q[1]], { color: C.ink, w: 2.2, dash: true }); if (k === 1) { tickX(g, r, Q[0]); put(g, [0, Q[1]], num(Q[1]), -.6 * Math.sign(Q[0]), s.f === 1 ? -.65 : 0, B); } }
   names(g, s, r, false); if (n === 6) g.pt(...Q, { r: 6.5, color: COL.tri }).pt(...O, { r: 6.5, color: COL.tri });
-  if (old === 1 && n !== 4) { g.pt(...P, { r: 8, color: COL.pab }); const [q, dx, dy] = spot(s.f, P, nv); put(g, q, 'P', dx, dy, { ...B, color: COL.pab}); }
+  if (old === 1 && n !== 4) { g.pt(...P, { r: 8, color: COL.pab }); const [q, x0, y0] = turn(g, r, P, nv, spot(s.f, P, nv)), k = q === P && n !== 5 ? Math.max(1, far(g) / Math.hypot(x0, y0)) : 1, w = q === P ? 0 : Math.sqrt(Math.max(0, far(g) ** 2 - (Math.abs(y0) + Math.abs(P[1]) * g.ky / g.fs) ** 2)), dx = q === P ? x0 * k : Math.sign(x0) * Math.max(Math.abs(x0), w), dy = y0 * k; put(g, q, 'P', dx, dy, { ...B, color: COL.pab}); }
   if (n === 4 && go > 0 || n === 5) { g.pt(...V, { r: 8, color: COL.tri }); if (go === 1) put(g, Q, 'P', nv[0] * 1.05, -nv[1] * 1.05, { ...B, color: COL.tri }); }
 };
 /** 点 P の名前を置く所 [もとの点, 右へ, 下へ]。放物線の外側で、O の近くでは x 軸の外側。O の文字・平行線・A, B の文字をよける */
-const spot = (f, P, nv) => { const x = P[0], near = Math.abs(x) < 1.2, out = nv[0] * x > 0;   // out：AB から遠ざかる向きに、x も進んでいる側
+const spot = (f, P, nv) => { const x = P[0], out = nv[0] * x > 0, near = Math.abs(x) < 1.2 || f !== 2 && Math.abs(P[1]) < .9;   // out：AB から遠ざかる向きに、x も進んでいる側
   if (f === 2 && x >= 0) return x < .7 ? [[x, 0], .8, -1.65] : x < 1.9 ? [P, 1.1, .1] : [P, .8, -.65];
   if (near) return f === 2 ? [[x, 0], -1.15, -.65] : [[x, 0], out ? 1.15 * Math.sign(nv[0]) : -1.4 * Math.sign(nv[0]), .68];
   return out ? [P, nv[0] * .95, -nv[1] * .95] : [P, -.85 * Math.sign(nv[0]), .7]; };
+/** P の名前が平行な直線に重なるとき：直線に近ければ直線をこえた所へ、少しはなれていれば A, B の方へ向きをかえる */
+const turn = (g, r, P, nv, [q, x, y]) => {
+  const d = (P[0] * nv[0] + P[1] * nv[1]) * -g.kx, h = far(g) * g.fs, e = .5 * g.fs + 5; if (q !== P || d <= 0 || Math.abs(x * nv[0] - y * nv[1]) < .9) return [q, x, y];
+  if (d < h - e) return [q, x, y]; if (d < h - e + .6 * g.fs) { const k = (d + e) / g.fs; return [q, nv[0] * k, -nv[1] * k]; }
+  const k = clamp((d - h) / (2 * e), 0, 1), l = Math.hypot(1, r.m), c = Math.sign(P[0] * nv[0]) * Math.sign(nv[0]) / l, v = [nv[0] * (.25 + .75 * k) + c * (1 - k), nv[1] * (.25 + .75 * k) + c * r.m * (1 - k)]; return [q, v[0], -v[1]]; };
 /** 平行線の印の x、式の文字（x の位置と、ずらす向き）、図の中の式 */
-const MARK = [5.3, -3.2, -3.6], LINE = [[6.4, .5, 1], [-4.6, -.2, 1], [-5.5, -.1, -1]], TXT = ['x', '-x', '\\frac{1}{2}x'];
+const MARK = [5.3, -3.2, -3.6], LINE = [[6.4, .5, 1], [-4.6, -.75, 1.35], [-5.5, -.1, -1]], TXT = ['x', '-x', '\\frac{1}{2}x'];
 
 /* ---------- 段階の説明 ---------- */
 const dir = v => v > 0 ? 'ふえる' : 'へる', BR = '<br>';
@@ -103,7 +110,7 @@ MA.define({
   lead: '放物線上の2点と原点でできる三角形の面積は、y 軸で2つに分けて求める。面積が等しい点は、底辺に平行な直線で見つける。',
   problem: s => { const r = M.info(s.f); return s.k === 'area' ? `関数 $y=${FX(r)}$ のグラフ上に、$x$ 座標が $${r.p}$ の点 $${R('A')}$ と、$x$ 座標が $${r.q}$ の点 $${R('B')}$ がある。$${T('OAB')}$ の面積を求めなさい。`
     : `関数 $y=${FX(r)}$ のグラフ上に、$${R('A')}${pr(r.A)}$、$${R('B')}${pr(r.B)}$ がある。グラフの $${R('A')}$ と $${R('B')}$ の間で、$${T('PAB')}=${T('OAB')}$ となる点 $${R('P')}$ を、$${R('O')}$ のほかに求めなさい。`; },
-  vary: s => s.k === 'area' ? `グラフの式と、点 $${R('A')},\\ ${R('B')}$ の位置（3通り）` : `点 $${R('P')}$ の $x$ 座標を $${num(M.SETS[s.f].from, 1)}$ から $${num(M.SETS[s.f].to, 1)}$ まで。グラフの式と $${R('A')},\\ ${R('B')}$（3通り）`,
+  vary: s => s.k === 'area' ? `グラフの式と、点 $${R('A')},\\ ${R('B')}$ の位置（3通り）` : N(s) === 4 || N(s) === 5 ? `グラフの式と、点 $${R('A')},\\ ${R('B')}$ の位置（3通り）` : `点 $${R('P')}$ の $x$ 座標を $${num(M.SETS[s.f].from, 1)}$ から $${num(M.SETS[s.f].to, 1)}$ まで。グラフの式と $${R('A')},\\ ${R('B')}$（3通り）`,
   params: [
     { key: 'k', type: 'choice', pick: true, label: '問い', init: 'area', options: [['area', `$${T('OAB')}$ の面積`], ['eq', '面積が等しい点']] },
     { key: 'f', type: 'choice', label: 'グラフ', init: 0, options: M.SETS.map((_, i) => [i, `$y=${FX(M.info(i))}$`]) },

@@ -126,8 +126,8 @@ function handles(s, g) {
 /* ---------- 文章 ---------- */
 const m = t => `\\mathrm{${t}}`, pt = t => `$${m(t)}$`, tc = (c, t) => `$\\textcolor{${c}}{${t}}$`;
 const PROBLEM = s => s.k === 'cone' ? `底面の半径 $r$ cm、母線 $12$ cm の円錐で、底面の周上の点 ${pt('A')} から側面を $1$ 周して ${pt('A')} にもどるひもの、最短の長さを求めなさい。`
-  : `$${m('AB')}=2,\\ ${m('BC')}=6,\\ ${m('BF')}=4$（cm）の直方体 $${m('ABCD')}$-$${m('EFGH')}$ の面に、${pt('A')} から辺 ${pt(s.k.toUpperCase())} を通って ${pt('G')} までひもをかける。最短の長さを求めなさい。`;
-const VARY = s => s.k === 'cone' ? `$${m('OQ')}$（ひもが母線 ${pt('OB')} を横切る位置）を $4$ cm から $12$ cm まで` : `$${m('BP')}$（ひもが辺 ${pt(s.k.toUpperCase())} を横切る位置）を $0$ cm から $${s.k === 'bc' ? 6 : 4}$ cm まで`;
+  : `$${m('AB')}=2,\\ ${m('BC')}=6,\\ ${m('BF')}=4$（cm）の直方体 $${m('ABCD\\text{-}EFGH')}$ の面に、${pt('A')} から辺 ${pt(s.k.toUpperCase())} を通って ${pt('G')} までひもをかける。最短の長さを求めなさい。`;
+const VARY = s => AT[s.k].both && N(s) >= AT[s.k].both ? 'この段階にはない（2通りの最短の長さをくらべる）' : s.k === 'cone' ? `$r$（底面の半径）を $2,\\ 3,\\ 4$ cm、$${m('OQ')}$（母線 ${pt('OB')} を横切る位置）を $4$ cm から $12$ cm まで` : `$${m('BP')}$（ひもが辺 ${pt(s.k.toUpperCase())} を横切る位置）を $0$ cm から $${s.k === 'bc' ? 6 : 4}$ cm まで`;
 const STEPS = s => {
   const con = s.k === 'cone', on = s.st > AT[s.k].fit - 1 && s.st < AT[s.k].fit || same(con ? M.snap(s.r, s.t) : s[KEY[s.k]], best(s)), P = pt(con ? 'Q' : 'P'), AG = con ? "$\\mathrm{AA'}$" : pt('AG');
   const bar = `ひもをのばして、下にならべる。${P} を動かすと、長さが変わる。`, seg = con ? "$\\mathrm{A}$ と $\\mathrm{A'}$ を線分で結び、下にならべる。2点を結ぶ線のうち、いちばん短いのは<b>線分</b>。" : `展開図の ${pt('A')} と ${pt('G')} を線分で結び、下にならべる。2点を結ぶ線のうち、いちばん短いのは<b>線分</b>。`;
@@ -173,15 +173,15 @@ MA.define({
     '円錐の側面はおうぎ形に開く。中心角は $360\\times\\dfrac{\\text{半径}}{\\text{母線}}$（度）'
   ],
   exercises: [
-    { level: '基本', q: '$\\mathrm{AB}=4$ cm、$\\mathrm{BC}=12$ cm、$\\mathrm{BF}=5$ cm の直方体 $\\mathrm{ABCD}$-$\\mathrm{EFGH}$ がある。頂点 $\\mathrm{A}$ から辺 $\\mathrm{BC}$ を横切って頂点 $\\mathrm{G}$ まで、面の上にひもをかける。ひもの最短の長さを求めなさい。', hint: '面 $\\mathrm{ABCD}$ と面 $\\mathrm{BCGF}$ を、辺 $\\mathrm{BC}$ でつないだ展開図をかく。',
+    { level: '基本', q: '$\\mathrm{AB}=4$ cm、$\\mathrm{BC}=12$ cm、$\\mathrm{BF}=5$ cm の直方体 $\\mathrm{ABCD\\text{-}EFGH}$ がある。頂点 $\\mathrm{A}$ から辺 $\\mathrm{BC}$ を横切って頂点 $\\mathrm{G}$ まで、面の上にひもをかける。ひもの最短の長さを求めなさい。', hint: '面 $\\mathrm{ABCD}$ と面 $\\mathrm{BCGF}$ を、辺 $\\mathrm{BC}$ でつないだ展開図をかく。',
       a: '<p>展開図の直角三角形 $\\mathrm{AFG}$ で、$\\mathrm{AF}=4+5=9$、$\\mathrm{FG}=12$</p><p>$\\mathrm{AG}=\\sqrt{9^2+12^2}=\\sqrt{225}=15$。答えは $15$ cm</p>' },
     { level: '基本', q: '底面の半径が $2$ cm、母線の長さが $8$ cm の円錐がある。底面の周上の点 $\\mathrm{A}$ から側面を1周して $\\mathrm{A}$ にもどるひもの、最短の長さを求めなさい。', hint: '側面のおうぎ形の中心角を求める。',
       a: '<p>中心角は $360\\times\\dfrac{2}{8}=90$（度）</p><p>最短のひもは、直角をはさむ2辺が $8$ cm の直角二等辺三角形の斜辺になる。</p><p>$\\sqrt{8^2+8^2}=8\\sqrt2$。答えは $8\\sqrt2$ cm</p>' },
-    { level: '標準', q: '$\\mathrm{AB}=3$ cm、$\\mathrm{BC}=10$ cm、$\\mathrm{BF}=2$ cm の直方体 $\\mathrm{ABCD}$-$\\mathrm{EFGH}$ で、頂点 $\\mathrm{A}$ から辺 $\\mathrm{BC}$ 上の点 $\\mathrm{P}$ を通って頂点 $\\mathrm{G}$ まで、面の上にひもをかける。ひもが最短になるとき、線分 $\\mathrm{BP}$ の長さとひもの長さを求めなさい。', hint: '展開図で $\\mathrm{A, P, G}$ は一直線。$\\mathrm{BP}$ と $\\mathrm{FG}$ は平行。',
+    { level: '標準', q: '$\\mathrm{AB}=3$ cm、$\\mathrm{BC}=10$ cm、$\\mathrm{BF}=2$ cm の直方体 $\\mathrm{ABCD\\text{-}EFGH}$ で、頂点 $\\mathrm{A}$ から辺 $\\mathrm{BC}$ 上の点 $\\mathrm{P}$ を通って頂点 $\\mathrm{G}$ まで、面の上にひもをかける。ひもが最短になるとき、線分 $\\mathrm{BP}$ の長さとひもの長さを求めなさい。', hint: '展開図で $\\mathrm{A, P, G}$ は一直線。$\\mathrm{BP}$ と $\\mathrm{FG}$ は平行。',
       a: '<p>展開図で $\\mathrm{BP}\\,/\\!/\\,\\mathrm{FG}$ だから $\\mathrm{BP}:\\mathrm{FG}=\\mathrm{AB}:\\mathrm{AF}$</p><p>$\\mathrm{BP}:10=3:5$ より $\\mathrm{BP}=6$（cm）</p><p>ひもの長さは $\\sqrt{5^2+10^2}=\\sqrt{125}=5\\sqrt5$（cm）</p>' },
     { level: '標準', q: '底面の半径が $3$ cm、母線 $\\mathrm{OA}$ の長さが $12$ cm の円錐がある。母線 $\\mathrm{OA}$ の上に、$\\mathrm{OM}=5$ cm となる点 $\\mathrm{M}$ をとる。点 $\\mathrm{A}$ から側面を1周して点 $\\mathrm{M}$ まで、ひもをかける。ひもの最短の長さを求めなさい。', hint: '展開図では、$\\mathrm{M}$ は $\\mathrm{A}$ と反対側の切り口の上にある。',
       a: '<p>側面のおうぎ形の中心角は $360\\times\\dfrac{3}{12}=90$（度）</p><p>$\\mathrm{OA}=12$ cm、$\\mathrm{OM}=5$ cm、$\\angle\\mathrm{AOM}=90^\\circ$ の直角三角形の斜辺だから、</p><p>$\\sqrt{12^2+5^2}=\\sqrt{169}=13$。答えは $13$ cm</p>' },
-    { level: '発展', q: '$\\mathrm{AB}=5$ cm、$\\mathrm{BC}=4$ cm、$\\mathrm{BF}=3$ cm の直方体 $\\mathrm{ABCD}$-$\\mathrm{EFGH}$ がある。頂点 $\\mathrm{A}$ から2つの面の上を通って頂点 $\\mathrm{G}$ まで行く線のうち、最も短いものの長さを求めなさい。', hint: '辺 $\\mathrm{BC}$、辺 $\\mathrm{BF}$、辺 $\\mathrm{CD}$ を横切る場合の長さをくらべる。ほかの通り方は、どれかと同じ長さになる。',
+    { level: '発展', q: '$\\mathrm{AB}=5$ cm、$\\mathrm{BC}=4$ cm、$\\mathrm{BF}=3$ cm の直方体 $\\mathrm{ABCD\\text{-}EFGH}$ がある。頂点 $\\mathrm{A}$ から2つの面の上を通って頂点 $\\mathrm{G}$ まで行く線のうち、最も短いものの長さを求めなさい。', hint: '辺 $\\mathrm{BC}$、辺 $\\mathrm{BF}$、辺 $\\mathrm{CD}$ を横切る場合の長さをくらべる。ほかの通り方は、どれかと同じ長さになる。',
       a: '<p>辺 $\\mathrm{BC}$ を横切るとき $\\sqrt{(5+3)^2+4^2}=\\sqrt{80}$</p><p>辺 $\\mathrm{BF}$ を横切るとき $\\sqrt{(5+4)^2+3^2}=\\sqrt{90}$</p><p>辺 $\\mathrm{CD}$ を横切るとき $\\sqrt{(4+3)^2+5^2}=\\sqrt{74}$</p><p>最も短いのは $\\sqrt{74}$ cm</p>' }
   ],
   thumb: { k: 'bc', st: 4, p: 2 }

@@ -51,6 +51,8 @@ function draw(g, s) {
 }
 
 const S2 = v => num(v, 2);
+/** 短い式を、前後のかっこ・句読点・単位とひとまとまりにして、その途中で行が折れないようにする */
+const nz = x => x.replace(/（?\$[^$]+\$(?: ?(?:cm[²³]?|個|匹))?[、。）]*/g, m => m.replace(/\\(?:mathrm|,|!)|[{}\\$]/g, '').length > 18 ? m : `<span style="white-space:nowrap">${m}</span>`);
 MA.define({
   id: 'j3-pythagoras', subject: 'J3', unit: '三平方の定理',
   title: '三平方の定理の証明',
@@ -89,7 +91,7 @@ MA.define({
       a: '<p>$\\mathrm{A}$ から $\\mathrm{BC}$ に垂線 $\\mathrm{AH}$ をひくと、$\\mathrm{BH}=3\\,\\mathrm{cm}$。</p><p>直角三角形 $\\mathrm{ABH}$ で $\\mathrm{AH}^2+3^2=9^2$ から $\\mathrm{AH}^2=72,\\ \\mathrm{AH}=6\\sqrt2$</p><p>面積は $\\dfrac12\\times6\\times6\\sqrt2=18\\sqrt2\\,(\\mathrm{cm}^2)$</p>' },
     { level: '発展', q: '合同な直角三角形4つを、斜辺がすべて外側になるように並べると、面積が $65\\,\\mathrm{cm}^2$ の正方形ができ、その中央に面積が $9\\,\\mathrm{cm}^2$ の正方形のすきまが残った。直角三角形の、直角をはさむ2辺の長さを求めなさい。', hint: '外側の正方形の1辺は斜辺。すきまの1辺は、直角をはさむ2辺の長さの差。',
       a: '<p>直角をはさむ2辺のうち、短い方を $x\\,\\mathrm{cm}$ とする。すきまの1辺は $3\\,\\mathrm{cm}$ だから、長い方は $(x+3)\\,\\mathrm{cm}$。</p><p>斜辺の2乗が $65$ だから $x^2+(x+3)^2=65$</p><p>$x^2+3x-28=0$ より $(x+7)(x-4)=0$。$x>0$ だから $x=4$</p><p>答え：$4\\,\\mathrm{cm}$ と $7\\,\\mathrm{cm}$</p>' }
-  ],
+  ].map(e => ({ ...e, q: nz(e.q) })),
   thumb: { st: 5 }
 });
 })();

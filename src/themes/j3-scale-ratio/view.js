@@ -6,10 +6,12 @@ const isTri = s => s.q[0] === 't', isK = s => s.q[1] === 'k', pair = s => isK(s)
 /** 段階 a の、動きの進み（なめらかにする前）と、n 個のうち i 番目の部品の進み */
 const raw = (st, a) => MA.clamp(st - a + 1, 0, 1), turn = (u, i, n, len) => MA.round(MA.clamp((u - (n > 1 ? (1 - len) * i / (n - 1) : 0)) / len, 0, 1), 9), win = (u, a, b) => MA.clamp((u - a) / (b - a), 0, 1);
 const fsOf = (w, h) => MA.clamp(Math.max(w / 34, w > 420 ? Math.sqrt(w * h) / 30 : 0), 15, 24);
-const spot = (s, w, h, last) => { const [m, n] = pair(s); return M.place(isTri(s) ? (last ? 'para' : 'tri') : 'cube', m, !isK(s) ? n : Math.max(n, last ? 4 : 3), !isK(s), w - 2 * PAD, h - 2 * PAD, fsOf(w, h)); };
+/** 横長の画面では、三角形の左右の端が枠につかないように、余白を足す（上はその半分） */
+const side = (w, h) => w > 420 ? .7 * fsOf(w, h) : 0;
+const spot = (s, w, h, last) => { const [m, n] = pair(s); return M.place(isTri(s) ? (last ? 'para' : 'tri') : 'cube', m, !isK(s) ? n : Math.max(n, last ? 4 : 3), !isK(s), w - 2 * (PAD + side(w, h)), h - 2 * PAD - side(w, h) / 2, fsOf(w, h)); };
 /** 1:k の最後の段階では、k を変えて見比べられるように、k=4 まで同じ大きさでかける枠に移る（三角形は、平行四辺形が入る枠） */
 const move4 = s => isK(s) ? prog(s.st, 4, 0, .2) : 0, spotA = (s, g) => { const a = spot(s, g.w, g.h).A, u = move4(s); return u ? lerp(a, spot(s, g.w, g.h, true).A, u) : a; };
-function view(s, w, h) { const a = spot(s, w, h).box, u = move4(s), b = u ? lerp(a, spot(s, w, h, true).box, u) : a; return { x: [b[0], b[1]], y: [b[2], b[3]], equal: true, pad: [PAD, PAD, PAD, PAD] }; }
+function view(s, w, h) { const a = spot(s, w, h).box, u = move4(s), b = u ? lerp(a, spot(s, w, h, true).box, u) : a; return { x: [b[0], b[1]], y: [b[2], b[3]], equal: true, pad: [PAD + side(w, h) / 2, PAD + side(w, h), PAD, PAD + side(w, h)] }; }
 
 /* ---------- 部品 ---------- */
 const px = (g, v) => v * g.fs / g.kx;
@@ -113,6 +115,8 @@ const MS = { tk: (n, k) => [0, 1500 + 450 * k, 1600 + 450 * k, 1600 + 260 * (k -
 const ms = (n, s) => Math.min(8000, isK(s) ? MS[s.q](n, s.k) : MS[s.q](n, ...pair(s)));
 const only = (...l) => s => l.includes(s.q);
 
+/** 短い式を、前後のかっこ・句読点・単位とひとまとまりにして、その途中で行が折れないようにする */
+const nz = x => x.replace(/（?\$[^$]+\$(?: ?(?:cm[²³]?|個|匹))?[、。）]*/g, m => m.replace(/\\(?:mathrm|,|!)|[{}\\$]/g, '').length > 18 ? m : `<span style="white-space:nowrap">${m}</span>`);
 MA.define({
   id: 'j3-scale-ratio', subject: 'J3', unit: '相似な図形',
   title: '相似比と面積比・体積比',
@@ -147,7 +151,7 @@ MA.define({
     { level: '標準', q: '$\\triangle\\mathrm{ABC}$ の辺 $\\mathrm{AB}$ 上に、$\\mathrm{AD:DB}=3:2$ となる点 $\\mathrm{D}$ をとる。$\\mathrm{D}$ を通り $\\mathrm{BC}$ に平行な直線と辺 $\\mathrm{AC}$ の交点を $\\mathrm{E}$ とする。$\\triangle\\mathrm{ADE}$ の面積が $27$ cm² のとき、四角形 $\\mathrm{DBCE}$ の面積を求めなさい。', hint: '$\\triangle\\mathrm{ADE}$ と $\\triangle\\mathrm{ABC}$ の相似比は $\\mathrm{AD:AB}$。$\\mathrm{AD:DB}$ ではない。', a: '<p>$\\triangle\\mathrm{ADE}\\,$∽$\\,\\triangle\\mathrm{ABC}$ で、相似比は $3:(3+2)=3:5$。面積の比は $9:25$</p><p>$\\triangle\\mathrm{ABC}=27\\times\\dfrac{25}{9}=75$（cm²）だから、$75-27=48$（cm²）</p>' },
     { level: '標準', q: '相似な2つの立体P、Qがあり、表面積の比は $16:25$ である。Pの体積が $128$ cm³ のとき、Qの体積を求めなさい。', hint: '表面積の比 $m^2:n^2$ から、先に相似比 $m:n$ を求める。', a: '<p>$16:25=4^2:5^2$ だから、相似比は $4:5$</p><p>体積の比は $4^3:5^3=64:125$ だから、$128\\times\\dfrac{125}{64}=250$（cm³）</p>' },
     { level: '発展', q: '円錐の形をした容器を、頂点を下にして、底面が水平になるように置く。この容器に水を $80$ cm³ 入れると、水の深さは容器の深さの $\\dfrac23$ になった。容器をいっぱいにするには、あと何 cm³ の水が必要か。', hint: '水の部分は、容器と相似な円錐。相似比は深さの比と同じ。', a: '<p>水の部分と容器は相似で、相似比は $2:3$。体積の比は $8:27$</p><p>容器の容積は $80\\times\\dfrac{27}{8}=270$（cm³）だから、$270-80=190$（cm³）</p>' }
-  ],
+  ].map(e => ({ ...e, q: nz(e.q) })),
   thumb: { st: 3 }
 });
 })();

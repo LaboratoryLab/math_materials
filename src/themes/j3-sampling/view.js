@@ -52,9 +52,9 @@ const drawBox = (g, s) => {
   });
   if (upper > .5) {
     put(g, q.bx - q.m / 2, q.top - 1.0 * f, '箱（母集団）', { anchor: 'l', bold: true, color: POP });
-    if (st === 0) [['白玉', M.ALL - M.BLACK], ['黒玉', M.BLACK]].forEach(([t, v], i) => { const y = q.by + (.5 + 1.7 * i) * f, x = q.sx + .1 * f, z = .42 * f; dots(g, [[x, y]], z, i ? INK : '#fff', i ? INK : '#64748b', 1.5 * u); put(g, x + .8 * f, y, `${t} ${v}個`, { anchor: 'l', bold: true }); });
-    if (st > .1) put(g, q.sx - q.m / 2, q.top - 1.0 * f, `標本 ${n}個`, { anchor: 'l', bold: true, color: SMP });
-    if (sort > .9 && st <= 4) put(g, q.sx - q.m / 2, q.sy + n / 10 * q.e + q.m / 2 + .85 * f, `黒玉 ${k}個`, { anchor: 'l', bold: true });
+    if (st === 0) [['白玉', M.ALL - M.BLACK], ['黒玉', M.BLACK]].forEach(([t, v], i) => { const y = q.by + (.5 + 1.7 * i) * f, x = q.sx + .1 * f, z = .42 * f; dots(g, [[x, y]], z, i ? INK : '#fff', i ? INK : '#64748b', 1.5 * u); put(g, x + .8 * f, y, `${t} ${v} 個`, { anchor: 'l', bold: true }); });
+    if (st > .1) put(g, q.sx - q.m / 2, q.top - 1.0 * f, `標本 ${n} 個`, { anchor: 'l', bold: true, color: SMP });
+    if (sort > .9 && st <= 4) put(g, q.sx - q.m / 2, q.sy + n / 10 * q.e + q.m / 2 + .85 * f, `黒玉 ${k} 個`, { anchor: 'l', bold: true });
   }
 
   /* 数直線（3本のときは、目盛りの数は下の1本だけ） */
@@ -87,7 +87,7 @@ const drawBox = (g, s) => {
     if (!(st === 3 || t[j])) dots(g, [[x, y]], b, RES);
     if (fall < .6) put(g, x + b + .35 * f, y, num(k / n, 3), { anchor: 'l', bold: true, color: RES }); else { const v = num(k / n, 3), half = (v.length * .26 + .35) * f, X4 = q.X(M.P); put(g, k / n >= M.P ? Math.max(x, X4 + half) : Math.min(x, X4 - half), y - b - .75 * f, v, { bold: true, color: RES }); } // 母集団の線に重ねない
   }
-  if (st > 2 && upper > .5) put(g, q.x0 + q.wide + .5 * f, q.name, `${st === 3 ? 5 : t.filter(v => v >= 1).length}回`, { anchor: 'r', bold: true, color: C.gold });
+  if (st > 2 && upper > .5) put(g, q.x0 + q.wide + .5 * f, q.name, `${st === 3 ? 5 : t.filter(v => v >= 1).length} 回`, { anchor: 'r', bold: true, color: C.gold });
 };
 const STEP1 = s => {
   const n = s.n, A = M.draws(n, s.e), k = A.k[0], v = `\\dfrac{${k}}{${n}}=${num(k / n, 3)}`;
@@ -121,9 +121,9 @@ const drawPond = (g, s) => {
   const lift = P(1, .02, .6), mark = P(1, .66, .95), back = P(2, .05, .95), take = P(3, .05, .9), sort = ease(P(4, .1, .8)), lay = P(5, .12, .82), cut = ease(P(5, .84, 1)), word = +(P(6, .3, 1) > 0), water = 1 - P(5, .05, .4);
   const inPond = v => [q.px + .8 * f + v[0] * (q.pw - 1.6 * f), q.py + .35 * f + v[1] * (q.ph - .7 * f)];
   if (water > 0) group(g, water, () => frame(g, q.px, q.py, q.pw, q.ph, POP, { fill: SEA, r: 1.3 * f }));
-  if (water > .5) put(g, q.px + .5 * f, q.py - .85 * f, `池の魚（母集団） x匹`, { anchor: 'l', bold: true, color: POP });
+  if (water > .5) put(g, q.px + .5 * f, q.py - .85 * f, `池の魚（母集団） x 匹`, { anchor: 'l', bold: true, color: POP });
   if (st > 2 && st <= 5) group(g, P(3, .0, .2) * (st > 4 ? 1 - P(5, .8, .95) : 1), () => frame(g, q.x0 - 3 * g.u, q.top - 2 * g.u, q.W + 6 * g.u, SROW * ch + 4 * g.u, SMP, { fill: '#f6f2fd' }));
-  if (st > .6 && st < 1.2 || st === 1) put(g, q.x0, q.top - 1.05 * f, `印をつけた魚 ${M.MARK}匹`, { anchor: 'l', bold: true, color: TAG });
+  if (st > .6 && st < 1.2 || st === 1) put(g, q.x0, q.top - 1.05 * f, `印をつけた魚 ${M.MARK} 匹`, { anchor: 'l', bold: true, color: TAG });
 
   /* 標本は、上の2段。残りの魚は、印のあるものを左の p 列に、ないものを右に並べる */
   const got = new Map(K.got.map((v, i) => [v, i])), to = new Map(), L1 = [], L2 = [];
@@ -145,12 +145,12 @@ const drawPond = (g, s) => {
   }
   g.b.push(still.join(''), move.join(''));
   // 長さの線：上が標本、下が池全体。どちらも、オレンジが印のある魚の幅
-  const xe = q.x0 + q.W, xp = q.x0 + p * cw; if (st > 2.9) span(g, q.x0, xe, q.top - 2.4 * f, SMP, `標本 ${M.CATCH}匹`, true); if (sort >= 1) span(g, q.x0, xp, q.top - .85 * f, TAG, `印 ${k}匹`);
+  const xe = q.x0 + q.W, xp = q.x0 + p * cw; if (st > 2.9) span(g, q.x0, xe, q.top - 2.4 * f, SMP, `標本 ${M.CATCH} 匹`, true); if (sort >= 1) span(g, q.x0, xp, q.top - .85 * f, TAG, `印 ${k} 匹`);
   if (cut > 0) { // 標本の枠、全体の枠、境目の線
     const B = q.top + rows * ch, xb = xp;
     group(g, cut, () => { frame(g, q.x0 - 3 * g.u, q.top - 3 * g.u, q.W + 6 * g.u, rows * ch + 6 * g.u, POP, { w: 2.8 }); frame(g, q.x0 - .2 * g.u, q.top - .2 * g.u, q.W + .4 * g.u, SROW * ch, SMP, { w: 2.8, r: 3 * g.u }); });
     line(g, xb, q.top, xb, mv(q.top, B, cut), TAG, 3.4);
-    span(g, q.x0, xe, B + 2.55 * f, POP, '池全体 x匹', true); if (word > 0) span(g, q.x0, xb, B + 1.05 * f, TAG, `印 ${M.MARK}匹`);
+    span(g, q.x0, xe, B + 2.55 * f, POP, '池全体 x 匹', true); if (word > 0) span(g, q.x0, xb, B + 1.05 * f, TAG, `印 ${M.MARK} 匹`);
   }
 };
 const STEP2 = s => { const { k } = s, { x } = M.fish(k), r = `\\dfrac{${k}}{${M.CATCH}}=${MA.frac(k / M.CATCH).replace('\\frac', '\\dfrac')}`; return [
@@ -170,7 +170,7 @@ MA.define({
   lead: '箱から玉を無作為に取り出すことを50回くり返し、黒玉の割合をボールにして積む。標本が大きいほど、母集団の割合の近くに集まる。同じ考え方で、池の魚の数を推定する。',
   problem: s => s.m === 'size' ? `白玉 $${M.ALL - M.BLACK}$ 個と黒玉 $${M.BLACK}$ 個の箱から無作為に $n$ 個を取り出し、もどす。$${TIMES}$ 回行うと、黒玉の割合の散らばりは $n$ でどう変わるか。`
     : `池の魚 $${M.MARK}$ 匹に印をつけてもどした。数日後、無作為につかまえた $${M.CATCH}$ 匹のうち $${s.k}$ 匹に印があった。池の魚の数 $x$ を推定しなさい。`,
-  vary: s => s.m === 'size' ? '$n$（標本の大きさ）を $10,\\ 40,\\ 100$ と、実験のやり直し' : '標本の中の、印のついた魚の数を $4,\\ 6,\\ 8$ 匹',
+  vary: s => s.m === 'size' ? `$n$（標本の大きさ）を $10,\\ 40,\\ 100$${s.st < 4 ? '' : ' と、実験のやり直し'}` : '標本の中の、印のついた魚の数を $4,\\ 6,\\ 8$ 匹（$5$ 段階目から）',
   params: [
     { key: 'm', type: 'choice', pick: true, label: '問い', init: 'size', options: [['size', '標本の大きさ'], ['fish', '全体の数を推定']] },
     { key: 'n', type: 'choice', label: '$n$（標本の大きさ）', init: 10, options: NS.map(n => [n, String(n)]), when: is('size') },

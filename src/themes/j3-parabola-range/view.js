@@ -20,6 +20,8 @@ const STEPS = s => {
 
 /** 横長の画面では、横の1目もりを少し広くする */
 const view = (s, w, h) => { const pad = [13, 12, 9, 12], ky = (h - 22) / 11.7, kx = Math.min((w - 24) / 9.5, ky * 1.4), X = (w - 24) / 2 / kx, up = K[s.k].a > 0; return { x: [-X, X], y: up ? [-1.3, 10.25] : [-10.1, 1.6], pad }; };
+/** 持ち手の輪（半径18px）の外に文字を置くときの、点からの間（文字の大きさを1とする） */
+const far = g => 19 / g.fs + .5;
 const put = (g, x, y, t, dx, dy, o = {}) => g.text(x, y, t, { fixed: true, dx: dx * g.fs, dy: dy * g.fs, ...o });
 const draw = (g, s) => {
   const k = s.k, a = K[k].a, up = a > 0 ? 1 : -1, L = K[k].L, [p, q] = ends(s), r = M.solve(k, p, q), n = N(s), st = s.st, P = (i, u, v) => prog(st, i, u, v), F = x => f(k, x), top = up * 10.25, zero = (color) => put(g, 0, 0, '0', q ? p ? .5 : -.5 : .5, (p && q ? .82 : -.68) * up, { anchor: q && !p ? 'r' : 'l', color, bold: true }); // 0 の文字は、グラフの太い部分がない側へ
@@ -59,7 +61,7 @@ const draw = (g, s) => {
     g.seg([0, y[0]], [0, y[1]], { color: COL.y, w: 7 }); if (r.miss && m > .02) g.seg([0, r.miss[0]], [0, r.miss[1]], { color: COL.miss, w: 7, op: MA.round(m, 2) });
   }
   // 点
-  g.pt(p, 0, { color: COL.x, r: 6 }).pt(q, 0, { color: COL.x, r: 6 }); put(g, p, 0, 'p', p ? 0 : .6, .98 * up, { color: COL.x, bold: true }); put(g, q, 0, 'q', q ? 0 : .6, .98 * up, { color: COL.x, bold: true });
+  g.pt(p, 0, { color: COL.x, r: 6 }).pt(q, 0, { color: COL.x, r: 6 }); for (const [x, t] of [[p, 'p'], [q, 'q']]) put(g, x, 0, t, x ? 0 : .5 * far(g), (x ? 1 : .87) * far(g) * up, { color: COL.x, bold: true });
   if (n >= 2) { const e = P(2, .1, .2), z = P(2, .9, 1); if (e) g.pt(p, F(p), { color: COL.gr, r: 7 * e }); if (z) g.pt(q, F(q), { color: COL.gr, r: 7 * z }); }
   if (n >= 3 && n < 6 && P(3, .45, .5) === 1) r.ends.forEach((y, i) => { g.pt(0, y, { color: COL.end, r: 6 }); if (!i || y !== r.ends[0]) yl(y, COL.end); });
   if (n === 4) { const x = s.x, y = F(x); g.seg([x, 0], [x, y], { color: COL.x, w: 2.6, dash: true }).seg([x, y], [0, y], { color: COL.y, w: 2.6, dash: true }).pt(x, 0, { color: COL.x, r: 6 }).pt(0, y, { color: COL.y, r: 7.5 }).pt(x, y, { color: C.ink, r: 8.5 }); }
@@ -69,6 +71,8 @@ const draw = (g, s) => {
 };
 
 const last = s => N(s) === 6 && rest(s);
+/** 短い式を、前後のかっこ・句読点・単位とひとまとまりにして、その途中で行が折れないようにする */
+const nz = x => x.replace(/（?\$[^$]+\$(?: ?(?:cm[²³]?|個|匹))?[、。）]*/g, m => m.replace(/\\(?:mathrm|,|!)|[{}\\$]/g, '').length > 18 ? m : `<span style="white-space:nowrap">${m}</span>`);
 MA.define({
   id: 'j3-parabola-range', subject: 'J3', unit: '関数 y=ax²',
   title: 'y=ax² のグラフと変域',
@@ -111,6 +115,6 @@ MA.define({
       a: '(1) $0$ から遠い端 $x=-3$ で $y=-6$ になる。$-6=a\\times(-3)^2$ から $a=-\\dfrac23$<br>(2) $x=p$ のとき $y=32$ だから $2p^2=32$、$p=\\pm4$。$p$ は $1$ より小さいので $p=-4$<br>このとき変域に $0$ をふくみ、最小は $0$ で、合っている。' },
     { level: '発展', q: '$x$ の変域が ${-2\\leqq x\\leqq 4}$ のとき、$2$ つの関数 $y=\\dfrac34x^2$ と $y=bx+c$ の $y$ の変域が同じになった。$b>0$ のとき、$b,\\ c$ の値を求めなさい。', hint: '$y=bx+c$ のグラフは直線なので、$y$ の変域は両端の値で決まる。',
       a: '$y=\\dfrac34x^2$ は、$0$ をふくむので最小は $0$、最大は $x=4$ のとき $12$。$y$ の変域は ${0\\leqq y\\leqq 12}$<br>$b>0$ だから、$y=bx+c$ は $x=-2$ のとき $y=0$、$x=4$ のとき $y=12$。<br>$-2b+c=0,\\ 4b+c=12$ を解いて $b=2,\\ c=4$' }
-  ]
+  ].map(e => ({ ...e, q: nz(e.q) }))
 });
 })();

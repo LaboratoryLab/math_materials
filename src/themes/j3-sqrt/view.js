@@ -124,6 +124,8 @@ const STEPS = s => {
 const MS = { two: [0, 5200, 2200, 2800, 2400, 5600, 5200, 2400], tile: [0, 1100, 1900, 1100, 1700, 2400], sum: [0, 1400, 2600, 1100, 2200] };
 const is = k => s => s.k === k;
 
+/** 短い式を、前後のかっこ・句読点・単位とひとまとまりにして、その途中で行が折れないようにする */
+const nz = x => x.replace(/（?\$[^$]+\$(?: ?(?:cm[²³]?|個|匹))?[、。）]*/g, m => m.replace(/\\(?:mathrm|,|!)|[{}\\$]/g, '').length > 18 ? m : `<span style="white-space:nowrap">${m}</span>`);
 MA.define({
   id: 'j3-sqrt', subject: 'J3', unit: '平方根',
   title: '平方根と正方形の1辺',
@@ -164,7 +166,7 @@ MA.define({
       a: '<p>$\\sqrt{12}=\\sqrt{2^2\\times3}=2\\sqrt3$ だから $\\sqrt3+\\sqrt{12}=\\sqrt3+2\\sqrt3=3\\sqrt3\\,(\\mathrm{cm})$</p><p>$3\\sqrt3=\\sqrt{27}$ で $27>15$ だから、下の辺全体の方が長い。</p>', show: { k: 'sum', st: 4, a: 3, b: 12 } },
     { level: '発展', q: '$\\sqrt7$ の整数の部分を $a$、小数の部分を $b$ とする（$\\sqrt7=a+b$、$0<b<1$）。$a$ の値と、$b^2+4b$ の値を求めなさい。', hint: '$b=\\sqrt7-a$。$b^2+4b=b(b+4)$ に代入する。',
       a: '<p>$2^2<7<3^2$ だから $2<\\sqrt7<3$。よって $a=2,\\ b=\\sqrt7-2$</p><p>$b^2+4b=b(b+4)=(\\sqrt7-2)(\\sqrt7+2)=7-4=3$</p><p>答え：$a=2$、$b^2+4b=3$</p>', show: { k: 'two', st: 7, c: 7 } }
-  ],
+  ].map(e => ({ ...e, q: nz(e.q) })),
   thumb: { k: 'two', st: 4 }
 });
 })();

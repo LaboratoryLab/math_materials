@@ -121,7 +121,7 @@ const draw = (g, s) => (s.w === 'why' ? drawWhy : s.w === 'same' ? drawSame : dr
 const view = (s, w, h) => { const f = clamp(Math.max(w / 34, w > 420 ? Math.sqrt(w * h) / 30 : 0), 15, 24), b = { why: [[-1, 1], [-1 - M.GAP / 2, 1 + M.GAP / 2]], same: [[-1, 1], [-1, 1]], inv: [[-1, 1.34], [-1, 1.3]] }[s.w]; return { x: b[0], y: b[1], equal: true, pad: [1.75 * f, 1.8 * f, 1.75 * f, 1.8 * f] }; };
 
 /* ---------- 文 ---------- */
-const col = (c, t) => `<span style="color:${c};font-weight:700">${t}</span>`, W = col(CA, '○'), K = col(CB, '●'), an = x => `$\\angle\\mathrm{${x}}$`, eq = x => `$\\angle\\mathrm{${x}}=$`, R = x => `$\\mathrm{${x}}$`, deg = v => `$${v}^\\circ$`;
+const col = (c, t) => `<span style="color:${c};font-weight:700">${t}</span>`, W = col(CA, '○'), K = col(CB, '●'), an = x => `$\\angle\\mathrm{${x}}$`, eq = x => `$\\angle\\mathrm{${x}}={}$`, R = x => `$\\mathrm{${x}}$`, deg = v => `$${v}^\\circ$`;
 const now = s => M.make(s.c, M.place(s.c, s.p, s.st));
 const sumP = { on: W, in: `${W}$+$${K}`, out: `${W}$-$${K}` }, sumO = { on: `${W}${W}`, in: `${W}${W}$+$${K}${K}`, out: `${W}${W}$-$${K}${K}` };
 /** P が右側にあるときは、○ と ● の役目が入れかわる */
@@ -152,7 +152,7 @@ const PROB = {
   why: '円 $\\mathrm{O}$ の周上に3点 $\\mathrm{A,\\ B,\\ P}$ がある。弧 $\\mathrm{AB}$ に対する円周角 $\\angle\\mathrm{APB}$ が、中心角 $\\angle\\mathrm{AOB}$ の半分になることを証明しなさい。',
   same: '円 $\\mathrm{O}$ の周上で、弧 $\\mathrm{AB}$ 以外の部分を点 $\\mathrm{P}$ が動く。$\\angle\\mathrm{APB}$ はいつも同じ大きさといえるか。弧 $\\mathrm{AB}$ が半円のときは何度か求めなさい。',
   inv: '円周上に3点 $\\mathrm{A,\\ B,\\ Q}$ がある。直線 $\\mathrm{AB}$ について $\\mathrm{Q}$ と同じ側の点 $\\mathrm{P}$ が $\\angle\\mathrm{APB}=\\angle\\mathrm{AQB}$ となるとき、$\\mathrm{P}$ も同じ円周上にあるといえるか。' };
-const showP = v => v === 0 ? '\\text{真上}' : `\\text{${v < 0 ? '左' : '右'}へ }${Math.abs(v)}^\\circ`;
+const showP = v => v === 0 ? '0^\\circ' : `\\text{${v < 0 ? '左' : '右'}に}${Math.abs(v)}^\\circ`;
 MA.define({
   id: 'j3-inscribed-angle', subject: 'J3', unit: '円',
   title: '円周角の定理とその逆',
@@ -162,7 +162,7 @@ MA.define({
   params: [
     { key: 'w', type: 'choice', pick: true, label: '問い', init: 'why', options: [['why', '中心角の半分'], ['same', '同じ弧・半円'], ['inv', '定理の逆']], onset: v => v === 'inv' ? { k: .6 } : { p: -20 } },
     { key: 'st', type: 'step', init: 0, ms: (k, s) => MS[s.w][k] || 1400, steps: s => STEP[s.w](s), enter: (k, s) => s.w === 'why' && k === 7 ? { p: -25 } : s.w === 'inv' && k === 4 ? { k: 1 } : {} },
-    { key: 'p', label: '$\\mathrm{P}$ の位置', name: 'Pの位置', min: -M.PMAX, max: M.PMAX, step: 5, init: -20, marks: [[-M.PMAX, 'Aの近く'], [0, '真上'], [M.PMAX, 'Bの近く']], show: showP, when: s => s.w === 'same' || s.w === 'why' && (s.st === 0 || s.st > 6) },
+    { key: 'p', label: '$\\mathrm{P}$ は真上から', name: 'Pの位置', min: -M.PMAX, max: M.PMAX, step: 5, init: -20, marks: [[-M.PMAX, 'Aの近く'], [0, '真上'], [M.PMAX, 'Bの近く']], show: showP, when: s => s.w === 'same' || s.w === 'why' && (s.st === 0 || s.st > 6) },
     { key: 'c', label: '$\\angle\\mathrm{AOB}$', name: '中心角AOB', min: 70, max: 120, step: 10, init: 100, marks: [70, 100, 120], show: v => `${v}^\\circ`, when: s => s.w === 'why' },
     { key: 'e', label: '$\\angle\\mathrm{AOB}$', name: '中心角AOB', min: 60, max: 180, step: 10, init: 100, marks: [60, 100, [180, '半円']], show: v => `${v}^\\circ`, when: s => s.w === 'same' && s.st <= 1 },
     { key: 'k', label: '$\\mathrm{P}$ の位置', name: 'Pの位置', min: .5, max: 1.3, step: .05, init: .6, marks: [[.5, '内側'], [1, '円周上'], [1.3, '外側']], show: v => v === 1 ? '\\text{円周上}' : v < 1 ? '\\text{円の内側}' : '\\text{円の外側}', when: s => s.w === 'inv' && (s.st === 0 || s.st > 3) },

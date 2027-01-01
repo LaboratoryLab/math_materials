@@ -19,14 +19,14 @@ const view = (s, w, h) => {
 function words(g, px, py, k, size = 1, at = 'm') {
   const f = size * g.fs, wd = t => [...t.replace(/\^\{2\}/g, '²')].reduce((u, c) => u + (/[0-9x]/.test(c) ? .52 : c === '²' ? .36 : /[()]/.test(c) ? .36 : c === ' ' ? .3 : /[+=×]/.test(c) ? .64 : 1), 0), all = k.reduce((u, [t]) => u + wd(t), 0) * f;
   let x = at === 'm' ? px - all / 2 : px;
-  for (const [t, c] of k) { const w = wd(t) * f; if (t.trim()) g.text(g.ux(x + w / 2), g.uy(py), t.trim(), { ...F, size, bold: true, color: c || C.ink }); x += w; }
+  for (const [t, c] of k) { const w = wd(t) * f; if (t.trim()) g.text(g.ux(x + w / 2), g.uy(py), t.trim(), { ...F, size, dy: /\^/.test(t) ? -.065 * f : 0, bold: true, color: c || C.ink }); x += w; }
   return all;
 }
 const tile = (g, t, c, o = {}) => { const q = M.corners(t); g.poly(q, { fill: '#fff', fop: 1, color: 'none' }).poly(q, { fill: c, fop: .3, color: c, w: 2.4, ...o }); };
 const at = (t, d) => ({ ...t, c: [t.c[0] + d, t.c[1]] });
 /** 角のます。つめる前の破線のわく */
 const hole = (g, t, c, o = {}) => g.poly(M.corners({ ...t, w: .9, h: .9 }), { fill: c, fop: .07, color: c, w: 1.8, dash: true, ...o });
-const judged = z => z.fit ? ['ちょうど', C.ink] : z.left ? [`${z.left}枚あまる`, ONE] : [`${z.lack}枚たりない`, NG];
+const judged = z => z.fit ? ['ちょうど', C.ink] : z.left ? [`${z.left} 枚あまる`, ONE] : [`${z.lack} 枚たりない`, NG];
 
 /** できあがった長方形を1つ（最後の段階で並べるもの） */
 function done(g, z, d, on) {

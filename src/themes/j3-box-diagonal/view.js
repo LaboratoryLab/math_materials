@@ -109,7 +109,7 @@ const STEPS = s => { const S = SOL[s.k], ang = x => `$\\angle${rm(x)}=90^\\circ$
     `もう一度、三平方の定理を使う。<br>$${rm('OH')}^2=${S.l}^2-(${root(S.r2)})^2=${S.l ** 2}-${S.r2}=${S.l ** 2 - S.r2}$、$${rm('OH')}=${Math.round(S.h)}$（cm）`,
     `立体にもどる。底面は1辺 $${S.a}$ cm の正方形、高さは ${N('OH')}。<br>体積は $\\dfrac13\\times${S.a}^2\\times${Math.round(S.h)}=${Math.round(S.vol)}$（cm³）`];
   return [
-    `対角線 ${N('AG')} は、立体の中を通る。どこに直角三角形を見つければよいか。`,
+    `対角線 ${N('AG')} は立体の中を通る。どこに直角三角形があるか。`,
     `${N('AG')} を斜辺とする ${tri('AEG')}。${N('AE')} は底面に垂直だから ${ang('AEG')}。${N('EG')} の長さが分かればよい。`,
     `${N('EG')} は底面の長方形の対角線。${tri('EFG')} は ${ang('EFG')} なのに、見取図では直角に見えない。`,
     `${tri('EFG')} を取り出して、正面から見る。これが実際の形。`,
@@ -118,12 +118,14 @@ const STEPS = s => { const S = SOL[s.k], ang = x => `$\\angle${rm(x)}=90^\\circ$
     `${tri('AEG')} も取り出して、正面から見る。${N('EG')} は、いま求めた長さ。`,
     `もう一度、三平方の定理を使う。<br>$${rm('AG')}^2=(${S.a}^2+${S.b}^2)+${S.c}^2=${S.ag2}$、$${rm('AG')}=${Math.sqrt(S.ag2)}$（cm）`]; };
 const boxText = S => `$${rm('AD')}=${S.b}$ cm、$${rm('AB')}=${S.a}$ cm、$${rm('AE')}=${S.c}$ cm の直方体 $\\mathrm{ABCD\\text{-}EFGH}$ がある。対角線 ${N('AG')} の長さを求めなさい。`;
+/** 短い式を、前後のかっこ・句読点・単位とひとまとまりにして、その途中で行が折れないようにする */
+const nz = x => x.replace(/（?\$[^$]+\$(?: ?(?:cm[²³]?|個|匹))?[、。）]*/g, m => m.replace(/\\(?:mathrm|,|!)|[{}\\$]/g, '').length > 18 ? m : `<span style="white-space:nowrap">${m}</span>`);
 MA.define({
   id: 'j3-box-diagonal', subject: 'J3', unit: '三平方の定理',
   title: '直方体の対角線と直角三角形',
   lead: '見取図では直角に見えない直角三角形を、立体の中から取り出して実際の形でかく。三平方の定理を2回使って、直方体の対角線や正四角錐の高さを求める。',
-  problem: s => SOL[s.k].pyr ? `底面が1辺 $12$ cm の正方形で、側面の辺がどれも $11$ cm の正四角錐 $\\mathrm{O\\text{-}ABCD}$ がある。この正四角錐の高さと体積を求めなさい。` : boxText(SOL[s.k]),
-  vary: s => s.st < (s.k === 'pyr' ? 3 : 4) ? '立体の形と、辺の長さ' : '立体を見る向き（取り出した三角形は、いつも正面から見た形）',
+  problem: s => nz(SOL[s.k].pyr ? `底面が1辺 $12$ cm の正方形で、側面の辺がどれも $11$ cm の正四角錐 $\\mathrm{O\\text{-}ABCD}$ がある。この正四角錐の高さと体積を求めなさい。` : boxText(SOL[s.k])),
+  vary: s => s.st < (s.k === 'pyr' ? 3 : 4) ? '立体の形と、辺の長さ' : s.k === 'pyr' && s.st >= 7 ? '立体を見る向き' : '立体を見る向き（取り出した三角形は、いつも正面から見た形）',
   params: [
     { key: 'k', type: 'choice', pick: true, label: '立体', init: 'b1', options: [['b1', '直方体 2・3・6'], ['b2', '直方体 1・2・2'], ['b3', '直方体 4・4・2'], ['pyr', '正四角錐']], onset: k => ({ th: k === 'pyr' ? TH0(k) : -20 }) },
     { key: 'st', type: 'step', init: 0, ms: (n, s) => (s && s.k === 'pyr' ? [0, 1800, 1800, 3600, 900, 3000, 900, 1800] : [0, 1800, 1800, 3400, 3200, 900, 3000, 900])[n], steps: STEPS },
@@ -150,7 +152,7 @@ MA.define({
       a: '<p>底面の対角線は $6\\sqrt2$ cm、その半分は $3\\sqrt2$ cm</p><p>高さを $x$ cm とすると $x^2=6^2-(3\\sqrt2)^2=18$ から、高さは $3\\sqrt2$ cm</p><p>体積は $\\dfrac13\\times6^2\\times3\\sqrt2=36\\sqrt2$（cm³）</p>' },
     { level: '発展', q: '1辺が $6$ cm の立方体 $\\mathrm{ABCD\\text{-}EFGH}$ を、3点 $\\mathrm{B},\\ \\mathrm{D},\\ \\mathrm{E}$ を通る平面で切る。(1) $\\triangle\\mathrm{BDE}$ の面積を求めなさい。(2) 点 $\\mathrm{A}$ からこの平面にひいた垂線の長さを求めなさい。', hint: '(1) 3つの辺はどれも正方形の対角線。(2) 三角錐 $\\mathrm{A\\text{-}BDE}$ の体積を、底面を変えて2通りに表す。',
       a: '<p>(1) $\\mathrm{BD}=\\mathrm{DE}=\\mathrm{EB}=6\\sqrt2$ cm の正三角形。高さの2乗は $(6\\sqrt2)^2-(3\\sqrt2)^2=54$ で、高さは $3\\sqrt6$ cm</p><p>面積は $\\dfrac12\\times6\\sqrt2\\times3\\sqrt6=18\\sqrt3$（cm²）</p><p>(2) $\\triangle\\mathrm{ABD}$ を底面とみると、三角錐の体積は $\\dfrac13\\times18\\times6=36$（cm³）</p><p>垂線を $x$ cm とすると $\\dfrac13\\times18\\sqrt3\\times x=36$ から $x=\\dfrac{6}{\\sqrt3}=2\\sqrt3$。答えは $2\\sqrt3$ cm</p>' }
-  ],
+  ].map(e => ({ ...e, q: nz(e.q) })),
   thumb: { st: 7 }
 });
 })();

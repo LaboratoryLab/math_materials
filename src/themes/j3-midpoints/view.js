@@ -4,6 +4,8 @@ const { C, prog } = MA, M = MA.math['j3-midpoints'], { add, sub, lerp, mid, unit
 const HALF = C.max, HALF2 = C.sub, ANG = C.accent, IN = C.main, F1 = '#dbe5f4', F2 = '#f7e9c6', FIN = '#c9d9f8', N = s => Math.ceil(s.st - 1e-6);
 
 /* ---------- 部品 ---------- */
+/** 持ち手の輪（半径18px）の外に文字を置くときの、点からの間（文字の大きさを1とする） */
+const far = g => 19 / g.fs + .6;
 const px = (g, v) => v * g.fs / g.kx;
 const put = (g, p, t, a, gap = 1, o = {}) => { const v = unit(a); g.text(p[0], p[1], t, { fixed: true, anchor: 'm', dx: v[0] * gap * g.fs, dy: -v[1] * gap * g.fs, ...o }); };
 /** p から to の点へのびる線の間で、いちばん広くあいている向き（度）。文字をここに置くと線に重ならない */
@@ -38,7 +40,7 @@ const drawTri = (g, s) => {
   const tk = n === 1 ? 1 - f1 : n === 2 ? 1 - off1 : 1; [[A, m, 1], [m, B, 1], [A, q, 2], [q, c, 2]].forEach(([p, z, k]) => tick(g, p, z, k, INK, tk));
   const ch = n < 2 ? 0 : prog(st, 2, .82, 1); chev(g, m, q, ch, .55); chev(g, B, c, ch, n >= 3 ? .25 : .55);
   [m, q].forEach(p => g.pt(...p, { r: 4.6 }));
-  put(g, A, 'A', open(A, [B, c]), .95); put(g, B, 'B', 225, .95); put(g, c, 'C', 315, .95); put(g, m, 'M', ang([-A[1], A[0]]), 1.1); put(g, q, 'N', ang([A[1], M.BASE - A[0]]), 1.05);
+  put(g, A, 'A', open(A, [B, c]), far(g)); put(g, B, 'B', 225, .95); put(g, c, 'C', 315, .95); put(g, m, 'M', ang([-A[1], A[0]]), 1.1); put(g, q, 'N', ang([A[1], M.BASE - A[0]]), 1.05);
 };
 
 /* ---------- 問い2：四角形の中点 ---------- */
@@ -77,8 +79,8 @@ const drawQuad = (g, s) => {
   const tk = n < 2 ? 1 : 0; if (tk) [1, 2, 3].forEach(i => { tick(g, V[i - 1], W[i - 1], i, C.gray); tick(g, W[i - 1], V[i], i, C.gray); }); if (tk) [[V[3], W[3]], [W[3], V[0]]].forEach(([p, q]) => g.circle(mid(p, q), px(g, .24), { color: C.gray, w: 2.6, fill: '#fff', fop: 1 }));
   [P, Q, R, S].forEach(p => g.pt(...p, { r: 4.8 }));
   // 文字
-  const lab = (p, t, to) => put(g, p, t, open(p, to), 1.02);
-  if (joined) { V.forEach((p, i) => lab(p, NAME[i], [V[(i + 1) % 4], V[(i + 3) % 4]])); W.forEach((p, i) => lab(p, NM[i], [V[i], V[(i + 1) % 4], ...(n === 5 ? [W[i ^ 1]] : [W[(i + 1) % 4], W[(i + 3) % 4]])])); }
+  const lab = (p, t, to, d = 1.02) => put(g, p, t, open(p, to), d);
+  if (joined) { V.forEach((p, i) => lab(p, NAME[i], [V[(i + 1) % 4], V[(i + 3) % 4]], i === dent ? 1.02 : far(g))); /* へこんだ頂点だけは、PQ などの線に重ならないように近くに置く */ W.forEach((p, i) => lab(p, NM[i], [V[i], V[(i + 1) % 4], ...(n === 5 ? [W[i ^ 1]] : [W[(i + 1) % 4], W[(i + 3) % 4]])])); }
   else { lab(A, 'A', [B, c]); lab(B, 'B', [A, c]); lab(c, 'C', [A, B]); if (M.dist(A, A2) > px(g, 1.7)) { lab(A2, 'A', [c2, D]); lab(c2, 'C', [A2, D]); } lab(D, 'D', [A2, c2]); lab(P, 'P', [A, B, Q]); lab(Q, 'Q', [B, c, P]); lab(R, 'R', [c2, D, S]); lab(S, 'S', [D, A2, R]); }
 };
 
@@ -94,7 +96,7 @@ const drawCut = (g, s) => {
   if (n >= 2) { const u = prog(st, 2, .15, .9), v = sub(Q, O); wedge(g, O, A, D, ANG, { t: pe ? '' : 'x' }); if (u > 0 && !(n === 3 && pe && last === 1)) { const T = M.move([O, A, D], v, u); if (u < 1) g.seg(T[0], add(T[0], M.norm(sub(A, O)), px(g, 2.4)), { color: ANG, w: 2.6 }).seg(T[0], add(T[0], M.norm(sub(D, O)), px(g, 2.4)), { color: ANG, w: 2.6 }); wedge(g, ...T, ANG, { t: pe || u < 1 ? '' : 'x' }); } }
   if (n === 3 && last === 1) { if (pe) W.forEach((p, i) => wedge(g, p, W[(i + 1) % 4], W[(i + 3) % 4])); sides.forEach(([p, q], i) => tick(g, p, q, eq || i < 2 ? 1 : 2, INK)); }
   W.forEach(p => g.pt(...p, { r: 4.8 })); g.pt(...O, { r: 4 });
-  V.forEach((p, i) => put(g, p, NAME[i], open(p, [V[(i + 1) % 4], V[(i + 3) % 4]]), 1.02)); W.forEach((p, i) => put(g, p, NM[i], open(p, [V[i], V[(i + 1) % 4], W[(i + 1) % 4], W[(i + 3) % 4]]), 1.02));
+  V.forEach((p, i) => put(g, p, NAME[i], open(p, [V[(i + 1) % 4], V[(i + 3) % 4]]), i === 3 ? far(g) : 1.02)); W.forEach((p, i) => put(g, p, NM[i], open(p, [V[i], V[(i + 1) % 4], W[(i + 1) % 4], W[(i + 3) % 4]]), 1.02));
   put(g, O, 'O', ang(add(M.norm(c), M.norm(s.x <= 90 ? D : B))), 1.1);
 };
 
@@ -104,7 +106,7 @@ const TX = [-1, 11], TY = [4, 8.5], BD = [5, 9], XR = [60, 120], CUT = bounds(BD
 const view = (s, w, h) => {
   const f = MA.clamp(Math.max(w / 34, w > 420 ? Math.sqrt(w * h) / 30 : 0), 15, 24), Z = 6, u = opened(s); let b = { tri: [...TX, 0, TY[1]], quad: [0, M.BOX[0], 0, M.BOX[1]], cut: CUT }[s.k];
   if (u > 0) { const V = quadOf(s), { low, up } = M.split(V); b = bounds([...M.move(V.slice(0, 3), low), ...M.move([V[0], V[2], V[3]], up)]).map((v, i) => b[i] + (v - b[i]) * u); }
-  const e = 1.55 * f, k = Math.min((w - 2 * e) / (b[1] - b[0]), (h - 2 * e) / (b[3] - b[2])), cx = (b[0] + b[1]) / 2, cy = (b[2] + b[3]) / 2, X = (w / 2 - Z) / k, Y = (h / 2 - Z) / k;
+  const e = 1.55 * f + (19 - .05 * f) * (1 - u), k = Math.min((w - 2 * e) / (b[1] - b[0]), (h - 2 * e) / (b[3] - b[2])), cx = (b[0] + b[1]) / 2, cy = (b[2] + b[3]) / 2, X = (w / 2 - Z) / k, Y = (h / 2 - Z) / k;
   return { x: [cx - X, cx + X], y: [cy - Y, cy + Y], equal: true, pad: [Z, Z, Z, Z] };
 };
 const plot = { ratio: .92, view, draw: (g, s) => ({ tri: drawTri, quad: drawQuad, cut: drawCut })[s.k](g, s), handles: s => {
@@ -141,6 +143,8 @@ const STEPS = {
 const MS = { tri: [0, 3600, 3000, 4000, 6000], quad: [0, 2800, 3200, 4200, 4200, 2400, 3200, 7600], cut: [0, 6000, 3000, 1200] }, is = k => s => s.k === k, deg = '^\\circ';
 const coord = (k, i) => [['x', '左右', 0], ['y', '上下', 1]].map(([d, t, j]) => ({ key: k + d, label: `$${R(NAME[i])}$ の${t}`, name: `点${NAME[i]}の${t}の位置`, min: 0, max: M.BOX[j], step: M.STEP, init: M.V0[i][j], when: s => s.k === 'quad' && s.who === k }));
 
+/** 短い式を、前後のかっこ・句読点・単位とひとまとまりにして、その途中で行が折れないようにする */
+const nz = x => x.replace(/（?\$[^$]+\$(?: ?(?:cm[²³]?|個|匹))?[、。）]*/g, m => m.replace(/\\(?:mathrm|,|!)|[{}\\$]/g, '').length > 18 ? m : `<span style="white-space:nowrap">${m}</span>`);
 MA.define({
   id: 'j3-midpoints', subject: 'J3', unit: '相似な図形',
   title: '中点連結定理と四角形',
@@ -181,7 +185,7 @@ MA.define({
       a: `<p>対角線 ${r$('AC')} の中点を ${r$('L')} とする。${tr('ABC')} で $${par('ML', 'BC')}$、$${half('ML', 'BC')}=5$</p><p>${tr('CDA')} で $${par('LN', 'AD')}$、$${half('LN', 'AD')}=3$</p><p>$${par('AD', 'BC')}$ だから、${list('MLN')} は一直線上にならぶ。$${R('MN')}=5+3=8$（cm）</p>` },
     { level: '発展', q: `$${R('AB')}=${R('CD')}$ の${Q4} で、辺 ${r$('AD')}、辺 ${r$('BC')}、対角線 ${r$('BD')} の中点を、それぞれ ${list('MNL')} とする。$${AN('ABD')}=30${deg}$、$${AN('BDC')}=80${deg}$ のとき、$${AN('LMN')}$ の大きさを求めなさい。`, hint: `${tr('DAB')} と ${tr('BCD')} で中点連結定理を使うと、${tr('LMN')} はどんな三角形か。`,
       a: `<p>$${half('ML', 'AB')}$、$${half('LN', 'CD')}$ で $${R('AB')}=${R('CD')}$ だから、${tr('LMN')} は $${R('LM')}=${R('LN')}$ の二等辺三角形。</p><p>$${par('ML', 'AB')}$ から $${AN('MLD')}=30${deg}$。$${par('LN', 'DC')}$ から $${AN('BLN')}=80${deg}$ なので $${AN('DLN')}=180${deg}-80${deg}=100${deg}$</p><p>$${AN('MLN')}=30${deg}+100${deg}=130${deg}$ だから $${AN('LMN')}=\\dfrac{180${deg}-130${deg}}{2}=25${deg}$</p>` }
-  ],
+  ].map(e => ({ ...e, q: nz(e.q) })),
   thumb: { k: 'quad', st: 7 }
 });
 })();

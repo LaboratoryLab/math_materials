@@ -28,12 +28,14 @@ const STEPS = s => {
     rect: '残りを $2$ つに切り、片方を回してつなぐ。<br>横が $q-p$、縦が $q+p$ の長方形になる。',
     half: `$y=\\dfrac12x^2$ だから、$y$ の増加量は $q^2-p^2$ の半分。<br>縦を半分にした ${c(val(dy), COL.dy)} ます。`,
     col: `$1$ 列ずつずらすと、直線 $\\mathrm{PQ}$ にそう。<br>$x$ が $1$ ふえるごとに、平均して ${c(`${SUM[f]}=${val(r)}`, COL.rate)} ずつふえる。`,
-    free: P + Q === 0 ? `どこで測っても、変化の割合は $${SUM[f]}$。<br>$p+q=0$ のときは、$\\mathrm{P}$ と $\\mathrm{Q}$ の高さが同じで、変化の割合は ${c('0', COL.rate)}` : `どこで測っても、変化の割合は $${SUM[f]}$。<br>$p$ や $q$ を変えると、直線 $\\mathrm{PQ}$ の傾きが変わる。`
+    free: P + Q === 0 ? `変化の割合は $${SUM[f]}$。$p$ と $q$ で変わり、一定ではない。<br>$p+q=0$ のときは、$\\mathrm{P}$ と $\\mathrm{Q}$ の高さが同じで、変化の割合は ${c('0', COL.rate)}` : `変化の割合は $${SUM[f]}$。$p$ と $q$ で変わり、一定ではない。<br>$p$ や $q$ を変えると、直線 $\\mathrm{PQ}$ の傾きが変わる。`
   };
   return KIND(s).map(k => T[k]);
 };
 
 /* ---------- 共通の部品 ---------- */
+/** 持ち手の輪（半径18px）の外に文字を置くときの、点からの間（文字の大きさを1とする） */
+const far = g => 19 / g.fs + .5;
 const put = (g, x, y, t, dx, dy, o = {}) => g.text(x, y, t, { fixed: true, dx: dx * g.fs, dy: dy * g.fs, ...o });
 const PAD = 6, LEFT = 5.6, RIGHT = 1.9, TOP = 1.9, BOT = 2.2;   // 平均の速さの図の余白（文字の大きさが1）
 const fsOf = (w, h) => clamp(Math.max(w / 34, w > 420 ? Math.sqrt(w * h) / 30 : 0), 15, 24);
@@ -65,7 +67,7 @@ const drawR = (g, s) => {
   const dots = op => op > .02 && MA.range(-R, R).forEach(x => g.pt(x, Y(x), { color: COL.fn, r: 5.6 * op }));
   const tick = (x, t) => { g.seg([x, 5 * g.u / g.ky], [x, -5 * g.u / g.ky], { color: C.ink, w: 1.6 }); put(g, x, 0, t, x === 0 ? -.65 : 0, sg * .85, { size: 1.05 }); };
   /** 点 P, Q。名前は、のばした直線とグラフをさけて、P は左、Q は右（左半分では左）に置く */
-  const ends = (p, q, nm = true) => { const k = Math.sign(MA.round(p + q, 6)), dP = p >= 0 ? -.75 : [.5, .8, -.1][k + 1], dQ = q < 0 ? .4 : q === 0 ? -.75 : [-.1, .8, .35][k + 1]; for (const [x, t, side, e] of [[p, 'P', -1, dP], [q, 'Q', ...(k > 0 && ab(Y(q) - Y(p)) < 1.2 ? [-.4, -1] : [q < 0 ? -1 : 1, dQ])]]) { g.pt(x, Y(x), { color: COL.fn, r: 7 }); if (nm) put(g, x, Y(x), t, .85 * side, sg * e, { color: COL.fn, bold: true, size: .95 }); } };
+  const k0 = k, ends = (p, q, nm = true) => { const k = Math.sign(MA.round(p + q, 6)), wide = k0 === 'free', near = x => wide && ab(Y(x)) * g.ky < 2.2 * g.fs, low = near(p), lowQ = near(q), dP = p >= 0 ? p === 0 && wide ? -1.7 : -.75 : (low ? [0, -.4, -.1] : [.5, .8, -.1])[k + 1], dQ = q < 0 ? lowQ ? 0 : .4 : q === 0 ? wide ? .55 : -.75 : lowQ && !k ? -.4 : [-.1, .8, .35][k + 1]; for (const [x, t, side, e] of [[p, 'P', -1, dP], [q, 'Q', ...(k > 0 && ab(Y(q) - Y(p)) < 1.2 ? [-.4, -1] : [q < 0 ? -1 : 1, dQ])]]) { g.pt(x, Y(x), { color: COL.fn, r: 7 }); const m = wide ? Math.max(1, far(g) / Math.hypot(.85 * side, e)) : 1; if (nm) put(g, x, Y(x), t, .85 * side * m, sg * e * m, { color: COL.fn, bold: true, size: .95 }); } };
   const chord = (p, q, o = {}) => { const m = M.rate(a, p, q), e = (q - p) * .12 + .35, d = e / Math.hypot(1, m); g.seg([p - d, Y(p) - d * m], [q + d, Y(q) + d * m], { color: COL.rate, w: 3.6, ...o }); };
   /** 横と縦の増加量の数。横の線分の、三角形の外側に置く */
   const nums = (p, q) => { const dy = Y(q) - Y(p), up = dy ? dy < 0 : a > 0, m = p < 0 && p + q > 0 ? (q - p) / 2 : (p + q) / 2, x = ab(m) < .3 ? m + (q - p > 2 ? 1 : .5) : m; put(g, x, Y(p), val(q - p), 0, up ? -.8 : .85, { color: COL.dx, bold: true, size: 1.1 }); const hi = q === 0 ? Math.max(ab(dy) / 2, 2 * g.fs / g.ky) : ab(dy) / 2; if (dy) put(g, q, Y(q) - Math.sign(dy) * hi, val(dy), .5, 0, { anchor: 'l', color: COL.dy, bold: true, size: 1.1 }); };
@@ -153,7 +155,7 @@ const handles = s => { const k = kind(s), a = s.m === 'b' ? B : F[s.f].a; if (!r
 /* ---------- 表：割り算は、ボタンを押して計算する ---------- */
 const table = (s, on) => {
   const k = kind(s), two = on('c1') && on('c2');
-  if (s.m === 'b') { if (N(s) < 3) return null; const [p, q] = PQ(s), d = M.y(B, q) - M.y(B, p), r = num(M.rate(B, p, q)); return { rows: [['進んだ時間', `${c(num(q - p), COL.dx)} 秒`], ['進んだ道のり', `${c(num(d), COL.dy)} m`], ['平均の速さ', { calc: 'c1', label: `$\\dfrac{${num(d)}}{${num(q - p)}}$`, value: `毎秒 $${r}$ m` }], ['$a(p+q)$', { calc: 'c2', label: `$2\\times(${p}+${q})$`, value: `$${r}$` }]], note: two ? '平均の速さは、$y=2x^2$ の変化の割合と等しい。' : '' }; }
+  if (s.m === 'b') { if (N(s) < 3) return null; const [p, q] = PQ(s), d = M.y(B, q) - M.y(B, p), r = num(M.rate(B, p, q)); return { rows: [['進んだ時間', `${c(num(q - p), COL.dx)} 秒`], ['進んだ道のり', `${c(num(d), COL.dy)} m`], ['平均の速さ', { calc: 'c1', label: `$\\dfrac{${num(d)}}{${num(q - p)}}$`, value: `毎秒 $${r}$ m` }], ['$2\\times$（時刻の和）', { calc: 'c2', label: `$2\\times(${p}+${q})$`, value: `$${r}$` }]], note: two ? '平均の速さは、$y=2x^2$ の変化の割合と等しい。' : '' }; }
   if (k === 'ask' || k === 'unit') { const { a, R } = F[s.f], xs = MA.range(-R, R); return { head: ['$x$', ...xs.map(x => `$${x}$`)], rows: [['$y$', ...xs.map(x => c(val(M.y(a, x)), COL.fn))]] }; }
   const { a, p: p0, q: q0 } = F[s.f], [p, q] = k === 'free' ? PQ(s) : [p0, q0], d = M.y(a, q) - M.y(a, p), r = fr(M.rate(a, p, q));
   return { rows: [['$x$ の増加量', c(num(q - p), COL.dx)], ['$y$ の増加量', c(val(d), COL.dy)], ['変化の割合', { calc: 'c1', label: `$\\dfrac{${val(d)}}{${num(q - p)}}$`, value: `$${r}$` }], ...(k === 'free' ? [[`$${SUM[s.f]}$`, { calc: 'c2', label: `$${calc(s.f, p, q)}$`, value: `$${r}$` }]] : [])], note: k === 'free' && two ? `どちらも $${r}$` : '' };
