@@ -37,4 +37,5 @@
 "j3-scale-ratio",
 "j3-inscribed-angle",
 "j3-pythagoras",
-"j3-box-diagonal"]
+"j3-box-diagonal",
+"j3-shortest-path"]
