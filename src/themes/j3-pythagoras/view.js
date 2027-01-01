@@ -43,7 +43,8 @@ function draw(g, s) {
   if (n < 3) { side([a, 0], [0, b], 'c', o); sq(r.c2, 'c'); }
   if (n >= 2 && n < 6 && (still || n > 2)) { side([a, 0], [S, 0], 'b', [S / 2, 1]); side([0, b], [0, S], 'a', [1, S / 2]); }
   if (n === 2 && still) { const [P, , , L] = r.c2, O = [0, 0], Q = [S, 0], w = { r: 20, w: 2.6, size: 1.25 };
-    g.angle(L, O, P, { ...w, label: '○', color: C.sub }).angle(P, Q, r.c2[1], { ...w, label: '○', color: C.sub }).angle(P, O, L, { ...w, label: '×', color: C.accent }).angle(P, L, r.c2[1], { right: true, r: 20, color: C.ink, w: 2.2 }); }
+    const ring = (v, p, q) => { const un = (t, l = Math.hypot(t[0] - v[0], t[1] - v[1])) => [(t[0] - v[0]) / l, (t[1] - v[1]) / l], [e, f] = [un(p), un(q)], m = [e[0] + f[0], e[1] + f[1]], k = (20 * g.u + g.fs * 1.05) / g.kx / Math.hypot(...m); g.angle(v, p, q, { ...w, color: C.sub }).pt(v[0] + m[0] * k, v[1] + m[1] * k, { open: true, r: .4 * g.fs / g.u, color: C.sub }); }; // ○は中まで白くぬる
+    ring(L, O, P); ring(P, Q, r.c2[1]); g.angle(P, O, L, { ...w, label: '×', color: C.accent }).angle(P, L, r.c2[1], { right: true, r: 20, color: C.ink, w: 2.2 }); }
   if (n === 3 && still) g.text(S / 2 + .2 * b, S / 2 + .2 * a, 'c^{2}', { fixed: true, anchor: 'm', bold: true, size: 1.35, color: COL.c });
   if (n === 4 && still || n === 5) { side([0, S], [a, S], 'a', [S / 2, S / 2]); side([S, 0], [S, b], 'b', [S / 2, S / 2]); }
   if (n === 6 && still) { const x = S * (1 + GAP), z = g.w > g.h * 1.3 ? 1.7 : 2.1, w = f * z, e = { fixed: true, anchor: 'm', bold: true, size: z, dy: w * .95 };

@@ -110,7 +110,7 @@ MA.define({
     { ratio: .68, view: { x: [-.72, 6.72], y: [-.62, 4.62], equal: true, pad: [6, 8, 6, 8] }, draw: drawFig, handles: s => [{ x: M.pos(X(s))[0], y: M.pos(X(s))[1], name: '点P', move: (px, py, t) => ({ [key(t)]: M.pull(t.k, px, py, X(t)) }) }] },
     { ratio: .64, when: s => N(s) >= 2, title: '横軸は時間 $x$（進んだ道のり）、縦軸は面積 $y$', view: gview, draw: drawGraph }
   ],
-  readout: s => { if (N(s) < 1) return []; const r = M.at(s.k, X(s)), e = ED[s.k][r.i].h, v = num(r.h, 1); return [
+  readout: s => { if (N(s) < 1) return []; const r = M.at(s.k, Math.round(X(s) * 10) / 10), e = ED[s.k][r.i].h, v = num(r.h, 1); return [
     ['高さ', `$${seen(s, r.i) && /x/.test(e) ? `${e}=` : ''}${v}$ cm`, COL.h],
     ['面積 $y$', `$\\dfrac12\\times${r.b}\\times${v}=${num(r.y, 2)}$ cm²`, COL.area]]; },
   cases: s => { if (N(s) < 3) return { groups: [] }; const i = M.edge(s.k, X(s)); return { groups: [{ title: '$\\mathrm{P}$ がいる辺と式', items: ED[s.k].map((e, j) => ({ when: `$${R(e.e)}$ 上（$${e.r}$）`, then: seen(s, j) ? `$y=${e.y}$` : '？', on: j === i })) }] }; },
