@@ -1,5 +1,5 @@
 // dist/ を作る：高校の一覧、テーマごとのページ、全部入りの1ファイル。中学校の分は dist/junior/ に同じ形で作る
-import fs from 'node:fs'; import path from 'node:path'; import { ROOT, read, load, published, publishedJunior, isJunior } from './lib.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { createHash } from 'node:crypto'; import { ROOT, read, load, published, publishedJunior, isJunior } from './lib.mjs';
 const D = path.join(ROOT, process.env.OUT || 'dist'), args = process.argv.slice(2), ids = args.length ? args.filter(i => !isJunior(i)) : published(), jids = args.length ? args.filter(isJunior) : publishedJunior();
 fs.rmSync(D, { recursive: true, force: true }); fs.mkdirSync(path.join(D, 'assets/fonts'), { recursive: true });
 const w = (p, s) => { fs.mkdirSync(path.dirname(path.join(D, p)), { recursive: true }); fs.writeFileSync(path.join(D, p), s); };
@@ -40,8 +40,10 @@ if (has('app.js')) {
 let junior = '';
 if (jids.length) {
   ({ MA } = load(...jids)); const T = '中学校数学 動く図の教材', O = { title: T, groups: 'GRADES', list: jids };
-  for (const id of jids) { const t = MA.themes[id]; w(`junior/${id}/index.html`, `${head(`${t.title}｜${MA.subjName(t.subject)}`, strip(t.lead).replace(/"/g, ''))}<link rel="stylesheet" href="../../assets/katex.css"><link rel="stylesheet" href="../../assets/style.css"></head><body><div id="app"></div><script src="../../assets/katex.js"></script><script src="../../assets/core.js"></script><script>${code(id).replace(/<\/script/g, '<\\/script')}\nMA.boot({id:'${id}',home:'../index.html'});</script></body></html>`); }
-  w('junior/index.html', `${head(T, '中学校数学の授業用に、値を動かすと図が変わる教材の一覧')}<link rel="stylesheet" href="../assets/style.css"></head><body>${index(i => `${i}/index.html`, '', O)}</body></html>`);
+  // 共通部品を変えた直後に、ブラウザーに残った前の部品と新しいページが混ざらないように、中身から作った印をつける
+  const V = createHash('sha256').update(read('src/common/style.css') + read('src/common/core.js')).digest('hex').slice(0, 8);
+  for (const id of jids) { const t = MA.themes[id]; w(`junior/${id}/index.html`, `${head(`${t.title}｜${MA.subjName(t.subject)}`, strip(t.lead).replace(/"/g, ''))}<link rel="stylesheet" href="../../assets/katex.css"><link rel="stylesheet" href="../../assets/style.css?v=${V}"></head><body><div id="app"></div><script src="../../assets/katex.js"></script><script src="../../assets/core.js?v=${V}"></script><script>${code(id).replace(/<\/script/g, '<\\/script')}\nMA.boot({id:'${id}',home:'../index.html'});</script></body></html>`); }
+  w('junior/index.html', `${head(T, '中学校数学の授業用に、値を動かすと図が変わる教材の一覧')}<link rel="stylesheet" href="../assets/style.css?v=${V}"></head><body>${index(i => `${i}/index.html`, '', O)}</body></html>`);
   w('junior/all-in-one.html', `${head(T, '中学校の全テーマが入った1ファイル版')}<style>${b64}</style><style>${read('src/common/style.css')}</style></head><body>${NOJS}<div id="list">${index(i => `#/${i}`, '', O)}</div><div id="app" hidden></div>${js(read('vendor/katex/katex.min.js'))}${js(read('src/common/core.js'))}${js(jids.map(code).join('\n'))}<script>MA.boot({title:'${T}'});</script></body></html>`);
   junior = `、中学校 ${jids.length}テーマ junior/`;
 }
