@@ -15,7 +15,7 @@ test('答え：ひく数から、ひかれる数まで歩いた歩数と一致�
   const w = walk(b, a); assert.equal(m.diff(a, b), w, at); assert.ok(Object.is(m.flip(b), walk(b, 0)), at); assert.equal(go(a, m.flip(b)), w, at); assert.equal(m.zone(b), w > a ? 0 : w === a ? 1 : 2, at); }));
 test('8通りの説明が、どれも同じ式と答えで終わる。答えは、上の式には最後の段階だけ出る', () => { assert.equal(KEYS.length, 8); each((k, a, b, at) => {
   const w = walk(b, a), o = walk(b, 0), L = steps(S(k, a, b)), q = `${B(a)}-${B(b)}`; assert.ok(L.length >= 3 && L.length <= 5, at); assert.ok(L.at(-1).endsWith(`${q}=${B(a)}+${B(o)}`), `${at} ${L.at(-1)}`);
-  for (let i = 0; i < L.length; i++) { const e = strip(t.expr(S(k, a, b, i))); assert.equal(e, i < L.length - 1 ? q : `${q}=${B(a)}+${B(o)}=${N(w)}`, at); assert.doesNotMatch(L[i], /\+-|--|\(0\)| -\d+ 枚/, `${at} ${L[i]}`); } }); });
+  for (let i = 0; i < L.length; i++) { const e = strip(t.expr(S(k, a, b, i)).replaceAll("<wbr>", "")); assert.equal(e, i < L.length - 1 ? q : `${q}=${B(a)}+${B(o)}=${N(w)}`, at); assert.doesNotMatch(L[i], /\+-|--|\(0\)| -\d+ 枚/, `${at} ${L[i]}`); } }); });
 test('はじめの例：知っている正の数のひき算から始まり、計算が正しい', () => { const X = k => steps(S(k, 2, -3)); for (const k of ['dist', 'slide', 'card', 'inv']) assert.ok(X(k)[0].includes('5-3'), k); assert.equal(walk(3, 5), 2); assert.equal(walk(5, 7), 2); assert.ok(X('slide')[1].includes('7-5=2')); assert.equal(go(3, 2), 5); assert.ok(X('inv')[0].includes('3+2=5')); assert.equal(go(5, -3), 2); assert.ok(X('turn')[0].includes('左へ 3')); });
 test('距離・反対向き・たし算の逆：向きと歩数と着く所', () => all((a, b, at) => {
   const w = walk(b, a), o = walk(b, 0), D = steps(S('dist', a, b)), T = steps(S('turn', a, b)), I = steps(S('inv', a, b)), side = v => `${v > 0 ? '右' : '左'}へ ${Math.abs(v)}`;
