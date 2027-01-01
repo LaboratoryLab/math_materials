@@ -248,7 +248,7 @@ MA.define({
   id: 'j1-subtraction', subject: 'J1', unit: '正の数・負の数',
   title: '負の数をひく計算',
   lead: '負の数をひくと、なぜ「符号を変えてたす」ことになるのかを、8通りの説明から選んで確かめる。',
-  expr: s => { const v = V(s); return `$${v.q}$${s.st >= last(s) ? `<wbr>$\{=${B(v.a)}+${B(v.m)}\}$<wbr>$\{=${N(v.d)}\}$` : ''}`; },
+  expr: s => { const v = V(s); return `$${v.q}$${s.st >= last(s) ? `<wbr>$\{\{\}=${B(v.a)}+${B(v.m)}\}$<wbr>$\{\{\}=${N(v.d)}\}$` : ''}`; },
   vary: s => s.k === 'seq' ? 'ひかれる数（$+1$ から $+5$）、ひく数（$-5$ から $+5$）' : 'ひかれる数、ひく数（$-5$ から $+5$）',
   params: [
     { key: 'k', type: 'choice', pick: true, label: '説明', init: 'dist', options: Object.entries(WAYS).map(([k, w]) => [k, w.name]), onset: (v, s) => v === 'seq' && s.k !== 'seq' ? { c: MA.clamp(s.a, 1, 5) } : v !== 'seq' && s.k === 'seq' ? { a: s.c } : {} },
