@@ -278,7 +278,9 @@ MA.problem = (t, s) => `<p class="pb"><b class="tag">問題</b>${MA.html(of(t.pr
 
 /* ---------- 画面 ---------- */
 const SUBJ = MA.SUBJ = [['1', '数学Ⅰ'], ['A', '数学Ａ'], ['2', '数学Ⅱ'], ['B', '数学Ｂ'], ['3', '数学Ⅲ'], ['C', '数学Ｃ']];
-MA.subjName = k => SUBJ.find(s => s[0] === k)[1];
+/** 中学校の教材の学年。一覧と公開の場所は高校と分ける */
+const GRADES = MA.GRADES = [['J1', '中学1年'], ['J2', '中学2年'], ['J3', '中学3年']];
+MA.subjName = k => [...SUBJ, ...GRADES].find(s => s[0] === k)[1];
 MA.body = t => { // 要点・練習。Nodeの検査でも使う
   const st = (s, l) => s ? `<button class="set" type="button" data-set='${JSON.stringify(s)}'>${l}</button>` : '';
   return `<section class="ex"><h2>要点</h2><details class="ans"><summary>要点を開く</summary><div class="explain"><ul>${t.points.map(x => `<li>${MA.html(x)}</li>`).join('')}</ul></div></details></section>
@@ -335,7 +337,7 @@ MA.boot = o => { // o.id: 1テーマだけのページ / なし: 全部入り / 
   if (o.id) return MA.mount(el, MA.themes[o.id], { home: o.home, query: () => L.hash.slice(1), replace: q => rep(q ? '#' + q : L.pathname + L.search) });
   const list = root.document.getElementById('list'); let off = null;
   const idOf = () => (L.hash.match(/^#\/?([\w-]+)/) || [])[1]; // 一覧へ戻りかけたら（アドレスが先に変わる）、動きの途中の値でアドレスを書き戻さない
-  const go = () => { if (/^#sub-/.test(L.hash) && !off) return; const m = L.hash.match(/^#\/?([\w-]+)\??(.*)/); if (off) { off(); off = null; } const t = m && MA.themes[m[1]]; list.hidden = !!t; el.hidden = !t; el.innerHTML = ''; root.scrollTo(0, 0); if (t) off = MA.mount(el, t, { home: o.plain ? '#list' : '#/', query: () => m[2], replace: q => o.plain || idOf() !== t.id || rep('#/' + t.id + (q ? '?' + q : '')) }); else root.document.title = '高校数学 動く図の教材'; };
+  const go = () => { if (/^#sub-/.test(L.hash) && !off) return; const m = L.hash.match(/^#\/?([\w-]+)\??(.*)/); if (off) { off(); off = null; } const t = m && MA.themes[m[1]]; list.hidden = !!t; el.hidden = !t; el.innerHTML = ''; root.scrollTo(0, 0); if (t) off = MA.mount(el, t, { home: o.plain ? '#list' : '#/', query: () => m[2], replace: q => o.plain || idOf() !== t.id || rep('#/' + t.id + (q ? '?' + q : '')) }); else root.document.title = o.title || '高校数学 動く図の教材'; };
   root.addEventListener('hashchange', go); go();
 };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

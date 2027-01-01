@@ -10,7 +10,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ttl{display:flex;align-items:center;gap:.6rem;flex:1 1 16rem;min-width:0}
 h1{font-size:1.35rem;margin:0;line-height:1.35}
 .sb{flex:none;color:#fff;background:var(--main);border-radius:.3rem;padding:.1rem .5rem;font-size:.85rem;font-weight:700}
-.s1{background:#1d4ed8}.sA{background:#b45309}.s2{background:#0f766e}.sB{background:#7c3aed}.s3{background:#be123c}.sC{background:#334155}
+.s1{background:#1d4ed8}.sA{background:#b45309}.s2{background:#0f766e}.sB{background:#7c3aed}.s3{background:#be123c}.sC{background:#334155}.sJ1{background:#15803d}.sJ2{background:#0369a1}.sJ3{background:#9d174d}
 .tools{display:flex;gap:.4rem;flex-wrap:wrap}
 .tools button,.set,.seg button,.crow button{background:#fff;border:1.5px solid #94a3b8;border-radius:.45rem;padding:.3rem .7rem;font-size:.9rem;min-height:2.4rem}
 .tools button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--main);border-color:var(--main);color:#fff}

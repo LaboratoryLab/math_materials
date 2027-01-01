@@ -6,6 +6,9 @@ export const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
 export const themeIds = () => fs.readdirSync(THEMES).filter(d => fs.existsSync(path.join(THEMES, d, 'view.js'))).sort();
 /** 一覧に載せるテーマ（検査に合格したもの）。順番もこのファイルで決める */
 export const published = () => JSON.parse(read('src/published.json'));
+/** 中学校の教材（ID が j1- j2- j3- で始まる）。一覧のファイルも公開の場所（/junior/）も高校と分ける */
+export const isJunior = id => /^j[123]-/.test(id);
+export const publishedJunior = () => JSON.parse(read('src/published-junior.json'));
 /** ブラウザなしで core・math.js・view.js を読み込み、{MA, t, m} を返す */
 export function load(...ids) {
   const ctx = vm.createContext({ console, URLSearchParams }); const run = p => vm.runInContext(read(p), ctx, { filename: p });

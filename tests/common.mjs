@@ -1,6 +1,6 @@
 // 全テーマ共通の検査。テーマ固有の計算の検査は各テーマの test.mjs にある
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import path from 'node:path';
-import { themeIds, load, read, THEMES, published } from '../scripts/lib.mjs';
+import { themeIds, load, read, THEMES, published, publishedJunior, isJunior } from '../scripts/lib.mjs';
 // SHARDS個のファイルに分けて並列に走らせる（sweep-*.test.mjs が呼ぶ）
 const only = process.env.THEME, N = 8, shard = globalThis.SHARD ?? 0, ids = themeIds().filter((id, i) => only ? id === only && shard === 0 : i % N === shard);
 /** 画面に見える文字だけにする（数式は見た目の文字数で数える） */
@@ -23,10 +23,11 @@ export function states(MA, t) {
 for (const id of ids) {
   const { MA, t } = load(id);
   test(`${id}: 必要な項目がそろっている`, () => {
-    assert.equal(t.id, id); assert.ok(MA.SUBJ.some(s => s[0] === t.subject)); for (const k of ['title', 'unit', 'lead']) assert.ok(t[k], k);
+    assert.equal(t.id, id); if (isJunior(id)) assert.equal(t.subject, id.slice(0, 2).toUpperCase(), '学年 subject は ID と合わせる'); else assert.ok(MA.SUBJ.some(s => s[0] === t.subject)); for (const k of ['title', 'unit', 'lead']) assert.ok(t[k], k);
     assert.ok(t.problem && t.vary, '問題文 problem と、動かす値の説明 vary'); assert.ok(!t.explain && !t.questions, '長い解説と発問例は置かない'); assert.ok(Array.isArray(t.points) && t.points.length >= 1 && t.points.length <= 4, '要点は1〜4行'); for (const x of t.points) assert.ok(plain(MA, x).length <= 70, `要点が長い（1行70字まで）: ${plain(MA, x).length} ${x}`);
     assert.ok(t.exercises.length >= 3 && t.exercises.every(q => q.q && q.a), '練習問題は3問以上、解答つき');
     const src = fs.readFileSync(path.join(THEMES, id, 'test.mjs'), 'utf8'); t.exercises.forEach((_, i) => assert.match(src, new RegExp(`練習${i + 1}(?!\\d)`), `練習${i + 1}の答えの検査が test.mjs にない`));
+    if (isJunior(id)) assert.doesNotMatch(fs.readFileSync(path.join(THEMES, id, 'view.js'), 'utf8'), /\\(sin|cos|tan|log|vec|overrightarrow|sum|int|lim)(?![a-z])|余弦|正弦|ベクトル|分散|標準偏差|数列|必要条件|十分条件/, '中学校で習わない記号・用語');
     for (const f of ['math.js', 'view.js']) { const c = fs.readFileSync(path.join(THEMES, id, f), 'utf8'); assert.doesNotMatch(c, /https?:\/\/|fetch\(|XMLHttpRequest|import\s*\(/, `${f}: 外部通信`); if (f === 'view.js') assert.doesNotMatch(c, /÷|\\div(?![a-z])/, '割り算は ÷ でなく分数で書く'); }
   });
   test(`${id}: 答えは初期状態で隠れている・数式が全部描ける`, () => { const h = MA.body(t); assert.doesNotMatch(h, /<details[^>]*\sopen/); assert.doesNotMatch(h, /class="hb [ha]">/, 'ヒントと解答は初めは閉じておく'); assert.doesNotMatch(h, /katex-error/); assert.doesNotMatch(h.replace(/<annotation.*?<\/annotation>/g, ''), /undefined|NaN/); assert.doesNotMatch(h.replace(/<[^>]+>/g, ''), /\$/, '閉じていない $ がある'); MA.html(t.lead); MA.html(t.title); });
@@ -42,4 +43,4 @@ for (const id of ids) {
     if (p.keep && typeof t.problem === 'function') assert.equal(t.problem(n), t.problem(s), `${p.key} は問題文が変わるので keep にしない`); assert.equal(q.close, !hold); assert.equal(n[p.key], b); if (sp && !hold) assert.equal(n[sp.key], 0, `${p.key} ${a}→${b} で段階が残る`); if (sp && p.keep && hold && !p.onset) assert.equal(n[sp.key], last); } });
   test(`${id}: 練習のボタンが示す状態は範囲内`, () => { for (const q of t.exercises) for (const o of [q.set, q.show]) if (o) { const s = MA.fix(t, { ...MA.initState(t), ...o }); for (const k in o) assert.equal(s[k], o[k], `${k}=${o[k]} がスライダーの目盛りにない`); } });
 }
-if (!only && shard === 0) test('一覧のテーマがすべて存在し、重複がない', () => { const p = published(); assert.equal(new Set(p).size, p.length); for (const i of p) assert.ok(themeIds().includes(i), i); });
+if (!only && shard === 0) test('一覧のテーマがすべて存在し、重複がない', () => { const p = [...published(), ...publishedJunior()]; assert.ok(!published().some(isJunior) && publishedJunior().every(isJunior), '高校と中学校の一覧は分ける'); assert.equal(new Set(p).size, p.length); for (const i of p) assert.ok(themeIds().includes(i), i); });

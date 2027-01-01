@@ -1,9 +1,9 @@
 // 画像と画面の検査。使い方: node scripts/shots.mjs テーマID [...]   （--all で全テーマ、--index で一覧）
 // .shots/ に画像を出す。ブラウザは環境変数 PW_DIR（playwright と @sparticuz/chromium を入れた場所）から使う
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { pathToFileURL } from 'node:url'; import { execFileSync } from 'node:child_process'; import os from 'node:os';
-import { ROOT, load, themeIds, published } from './lib.mjs';
+import { ROOT, load, themeIds, published, publishedJunior, isJunior } from './lib.mjs';
 const PW = process.env.PW_DIR || '/tmp/pw', req = createRequire(path.join(PW, 'x.js')), { chromium } = req('playwright'); const spart = (await import(pathToFileURL(req.resolve('@sparticuz/chromium')).href)).default;
-const args = process.argv.slice(2), idx = args.includes('--index'), ids = args.includes('--all') ? published() : args.filter(a => !a.startsWith('--'));
+const args = process.argv.slice(2), idx = args.includes('--index'), ids = args.includes('--all') ? [...published(), ...publishedJunior()] : args.filter(a => !a.startsWith('--'));
 const out = path.join(ROOT, '.shots'); fs.mkdirSync(out, { recursive: true }); const tmp = `.preview/${process.pid}`;
 execFileSync('node', [path.join(ROOT, 'scripts/build.mjs'), ...(ids.length ? ids : published())], { env: { ...process.env, OUT: tmp }, stdio: 'ignore' });
 // 同時に動くブラウザは3つまで（並行作業で重くならないように、空くのを待つ）
@@ -21,7 +21,7 @@ const inspect = () => { if (document.querySelector(".index")) return document.do
 for (const id of ids) { const { t, MA } = load(id);
   for (const [n, w, h, s] of V) { const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: s, isMobile: n === 'phone', hasTouch: n === 'phone' }), p = await c.newPage(); const errs = [];
     p.on('pageerror', e => errs.push('エラー ' + e.message)); p.on('console', m => { if (m.type() === 'error') errs.push('console ' + m.text()); }); p.on('request', r => { if (!/^(file|data|blob):/.test(r.url())) errs.push('外部通信 ' + r.url()); });
-    await p.goto('file://' + path.join(base, id, 'index.html')); await p.waitForTimeout(150); const add = (l, tag) => l.forEach(x => problems.push(`${id} [${n} ${tag}] ${x}`)); add(await p.evaluate(inspect), '初期');
+    await p.goto('file://' + path.join(base, isJunior(id) ? 'junior' : '', id, 'index.html')); await p.waitForTimeout(150); const add = (l, tag) => l.forEach(x => problems.push(`${id} [${n} ${tag}] ${x}`)); add(await p.evaluate(inspect), '初期');
     await p.screenshot({ path: path.join(out, `${id}-${n}.png`), fullPage: n === 'phone' });
     if (n === 'phone') { const over = await p.evaluate(() => { const D = [...document.querySelectorAll('details')], H = [...document.querySelectorAll('.hb')]; D.forEach(d => { d.open = true; }); H.forEach(d => { d.hidden = false; }); const w = document.documentElement.scrollWidth; H.forEach(d => { d.hidden = true; }); D.forEach(d => { d.open = false; }); return w; }); if (over > w + 1) problems.push(`${id} [phone 答えを開いたとき] 横にはみ出し ${over}>${w}`); }
     if (n !== 'hd') { const P = t.params, st = []; const ch = P.filter(q => q.type === 'choice'), rg = P.filter(q => !q.type || q.type === 'range' || q.type === 'step').map(q => q.type === 'step' ? { ...q, min: 0, max: MA.stepsOf(q, MA.initState(t)).length - 1 } : q), tg = P.filter(q => q.type === 'toggle'); let cs = [{}]; for (const q of ch) cs = cs.flatMap(o => q.options.map(v => ({ ...o, [q.key]: v[0] }))); if (tg.length) cs = cs.flatMap(o => [o, { ...o, ...Object.fromEntries(tg.map(q => [q.key, !q.init])) }]); if (cs.length > 24) cs = cs.filter((_, i) => i % Math.ceil(cs.length / 24) === 0);

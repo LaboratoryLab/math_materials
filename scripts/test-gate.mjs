@@ -1,10 +1,12 @@
 // commit 前の検査。失敗なら終了コード1。対象は一覧に載っているテーマと、いま commit しようとしているテーマ（制作途中のものは含めない）。
 // テーマごとに「そのテーマのファイル＋共通部品＋共通検査」の中身が、前に合格したときと1文字も変わっていなければ結果を使い回す。
 // 変わったテーマは、固有の検算と共通の全範囲検査を必ず走らせる。全部を最初から走らせるのは npm test
-import { spawn, execFileSync } from 'node:child_process'; import crypto from 'node:crypto'; import fs from 'node:fs'; import path from 'node:path'; import { ROOT, themeIds, published } from './lib.mjs';
+import { spawn, execFileSync } from 'node:child_process'; import crypto from 'node:crypto'; import fs from 'node:fs'; import path from 'node:path'; import { ROOT, themeIds, published as high, publishedJunior, isJunior } from './lib.mjs';
+const published = () => [...high(), ...publishedJunior()];
 const hash = (...ps) => { const h = crypto.createHash('sha256'); const walk = p => { const s = fs.statSync(p); if (s.isDirectory()) fs.readdirSync(p).sort().forEach(f => walk(path.join(p, f))); else h.update(p).update(fs.readFileSync(p)); }; ps.forEach(p => walk(path.join(ROOT, p))); return h.digest('hex'); };
 const f = path.join(ROOT, '.git/tests-passed.json'), old = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {}, base = hash('src/common', 'tests', 'scripts/lib.mjs', 'vendor'), staged = execFileSync('git', ['diff', '--cached', '--name-only'], { cwd: ROOT, encoding: 'utf8' }), ids = themeIds().filter(i => published().includes(i) || staged.includes(`src/themes/${i}/`)), now = {}; let bad = '';
-const pub = published(); if (new Set(pub).size !== pub.length || pub.some(i => !ids.includes(i))) bad += 'published.json に重複か、存在しないテーマがある\n';
+const pub = published(); if (new Set(pub).size !== pub.length || pub.some(i => !ids.includes(i))) bad += 'published.json・published-junior.json に重複か、存在しないテーマがある\n';
+if (high().some(isJunior) || publishedJunior().some(i => !isJunior(i))) bad += '高校と中学校の一覧が混ざっている\n';
 const env = { ...process.env }; for (const e in env) if (/^GIT_|^NODE_TEST/.test(e)) delete env[e];
 const run = (args, E) => new Promise(r => { let o = ''; const p = spawn('node', args, { cwd: ROOT, env: { ...env, ...E } }); p.stdout.on('data', d => { o += d; }); p.stderr.on('data', d => { o += d; }); p.on('close', c => r([c, o])); });
 const todo = ids.filter(i => { now[i] = base + hash(`src/themes/${i}`); return old[i] !== now[i]; }), Q = todo.flatMap(i => [[i, ['--test', '--test-reporter=dot', `src/themes/${i}/test.mjs`]], [i, ['--test', '--test-reporter=dot', 'tests/sweep-0.test.mjs']]]);

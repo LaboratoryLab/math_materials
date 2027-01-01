@@ -1,8 +1,8 @@
 // 図の文字の位置の検査。使い方: node scripts/labels.mjs テーマID [...]（なければ全テーマ）
 // スライダーを1目盛りずつ動かし、①文字が反対側へ飛ぶ ②線の上に乗る ③ほかの文字と重なる 所を数える。直す所を探すための一覧で、合否は画像を見て決める
-import { load, published } from './lib.mjs';
+import { load, published, publishedJunior } from './lib.mjs';
 const ids = process.argv.slice(2), SZ = [[366, 300, 15], [560, 480, 19]];
-for (const id of ids.length ? ids : published()) {
+for (const id of ids.length ? ids : [...published(), ...publishedJunior()]) {
   const { MA, t } = load(id), init = MA.initState(t), hit = {}, seen = {};
   const disc = t.params.filter(p => p.type === 'choice' || p.type === 'toggle'); let cs = [{}];
   for (const p of disc) cs = cs.flatMap(c => (p.type === 'toggle' ? [false, true] : p.options.map(o => o[0])).map(v => ({ ...c, [p.key]: v }))); if (cs.length > 24) cs = cs.filter((_, i) => i % Math.ceil(cs.length / 24) === 0);
