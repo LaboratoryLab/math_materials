@@ -6,8 +6,10 @@ const N = s => Math.ceil(s.st - 1e-6), R = t => `\\mathrm{${t}}`, r$ = t => `$${
 
 /* ---------- 部品 ---------- */
 const at = (g, p, a, t, color, gap = 1, o = {}) => { const v = unit(a); g.text(p[0], p[1], t, { fixed: true, anchor: 'm', dx: v[0] * gap * g.fs, dy: -v[1] * gap * g.fs, color, bold: true, ...o }); };
-/** 頂点の名前。交点 O から離れる向きに置く */
-const names = (g, V, O) => V.forEach((p, i) => at(g, p, M.ang(sub(p, O)), NAME[i], SIDE));
+/** 持ち手の輪（半径18px）の外に名前を置く間 */
+const HD = g => Math.max(1, .5 + 19 / g.fs);
+/** 頂点の名前。交点 O から離れる向きに置く。hd：D が持ち手のとき */
+const names = (g, V, O, hd) => V.forEach((p, i) => at(g, p, M.ang(sub(p, O)), NAME[i], SIDE, hd && i === 3 ? HD(g) : 1));
 const cross = (g, O, a = -90, gap = 1.2) => { g.pt(...O, { r: 4.6, color: C.ink }); at(g, O, a, 'O', C.ink, gap); };
 /** 等しい長さの印（n 本）。線分 pq の上、k の位置 */
 const tick = (g, p, q, n, color, k = .5, op = 1) => { if (!n || op <= 0) return; const l = M.dist(p, q), d = sub(q, p).map(v => v / l), e = [-d[1], d[0]], h = px(g, .36), c = lerp(p, q, k); for (let i = 0; i < n; i++) { const m = add(c, d, px(g, .34) * (i - (n - 1) / 2)); g.seg(add(m, e, h), add(m, e, -h), { color, w: 3, op }); } };
@@ -73,7 +75,7 @@ const drawPerp = (g, s) => {
   if (n === 4 && u > 0 && u < 1) { const v = sub(D, A).map(t => t * u), p = add(A, v), z = add(B, v); g.seg(p, z, { color: PERP, w: 6 }); tick(g, p, z, 1, PERP); }
   if (n === 4 && u === 1) V.forEach((p, i) => tick(g, p, V[(i + 1) % 4], 1, PERP));
   const z = prog(f.w / 180, 0 + 1, .7, 1); // 重なったとき、A と C の文字を横に並べる
-  W.forEach((p, i) => i && at(g, p, i === 2 ? -90 : M.ang(p), NAME[i], SIDE, 1, i === 2 ? { dx: -.65 * z * g.fs } : {}));
+  W.forEach((p, i) => i && at(g, p, i === 2 ? -90 : M.ang(p), NAME[i], SIDE, i === 3 ? 1 + (HD(g) - 1) * prog(st, 4, 0, .1) : 1, i === 2 ? { dx: -.65 * z * g.fs } : {}));
   const t = P[2], d = lerp([0, 1], [0, -1], prog(f.w / 180, 1, .3, .8)); g.text(...t, 'A', { fixed: true, anchor: 'm', dx: .65 * z * g.fs + .9 * g.fs * Math.sin(f.w * Math.PI / 180), dy: -d[1] * g.fs, color: SIDE, bold: true });
   cross(g, O, -42, 1.15);
 };
@@ -103,7 +105,7 @@ const drawJudge = (g, s) => {
       if (!u[i]) return; const j = i + 2, a = L[i] <= L[j] ? i : j, z = a === i ? j : i; if (u[i] === 1 && Math.abs(L[i] - L[j]) < 1e-9) return [i, j].forEach(k => tick(g, O, V[k], i + 1, MID));
       const way = [1, -1].map(k => [k, M.len(rot(V[a], 90 * k, O))]).sort((p, q) => p[1] - q[1] || q[0] - p[0])[0][0]; if (u[i] === 1) { g.seg(O, V[a], { color: MID, w: 6 }); g.seg(rot(V[a], 180, O), V[z], { color: GAPC, w: 6, dash: '3 9' }); } else g.seg(O, V[a], { color: MID, w: 4, op: .5 });
       swing(g, O, V[a], 180 * u[i] * way, MID, u[i] < 1); }); }
-  names(g, V, n < 1 ? O0 : O); cross(g, O, pe ? -42 : -90, pe ? 1.15 : 1.3);
+  names(g, V, n < 1 ? O0 : O, n > 1); cross(g, O, pe ? -42 : -90, pe ? 1.15 : 1.3);
 };
 
 /* ---------- 枠 ---------- */
@@ -118,8 +120,8 @@ const view = (s, w, h) => { const b = BOX[s.m === 'judge' ? 'j' + s.c : s.m], f 
 const Q4 = '四角形 $\\mathrm{ABCD}$', EQ = `$${R('AC=BD')}$`, PE = `$${R('AC')}\\perp${R('BD')}$`, sq = s => s.m === 'eq' ? s.x === 90 : s.b === M.AC, tr = t => `$\\triangle\\mathrm{${t}}$`, MIDT = `平行四辺形の対角線は、それぞれの中点で交わる。<br>$${R('OA=OC')}$、$${R('OB=OD')}$`;
 const STEPS = {
   eq: s => [`平行四辺形 $${R('ABCD')}$ の対角線は、長さが等しい。${EQ}`, MIDT, `${EQ} だから、その半分どうしも等しい。<br>$${R('OA=OB=OC=OD')}$`, `${tr('OAB')} と ${tr('OBC')} は二等辺三角形。底角は等しいので、○どうし、×どうしは等しい。`,
-    `2つの三角形を $${R('O')}$ のまわりに $180^\\circ$ 回すと、向かいの三角形にぴったり重なる（合同）。だから、○と×はここにもできる。`, `どの角も ○＋× だから、4つの角は等しい。1点に集めると、ちょうど $360^\\circ$ になる。`, `1つの角は $90^\\circ$。4つの角が等しいので、${Q4} は<b>長方形</b>${s.x === 90 ? '（このときは正方形）' : ''}。`],
-  perp: s => [`平行四辺形 $${R('ABCD')}$ の対角線は、垂直に交わる。${PE}`, MIDT, `$${R('BD')}$ で折る。$${R('O')}$ の角は $90^\\circ$ で、$${R('OA=OC')}$ だから、$${R('A')}$ は $${R('C')}$ に重なる。`, `ひらくと、重なった辺は等しい。<br>$${R('AB=CB')}$、$${R('AD=CD')}$`, `平行四辺形だから $${R('AB=DC')}$。4つの辺が等しいので、${Q4} は<b>ひし形</b>${s.b === M.AC ? '（このときは正方形）' : ''}。`],
+    `2つの三角形を $${R('O')}$ のまわりに $180^\\circ$ 回すと、向かいの三角形にぴったり重なる（合同）。だから、○と×はここにもできる。`, `どの角も ○＋× だから、4つの角は等しい。1点に集めると、ちょうど $360^\\circ$ になる。`, `1つの角は $90^\\circ$。<br>4つの角が等しいので、${Q4} は<b style="white-space:nowrap">長方形</b>${s.x === 90 ? '（このときは正方形）' : ''}。`],
+  perp: s => [`平行四辺形 $${R('ABCD')}$ の対角線は、垂直に交わる。${PE}`, MIDT, `$${R('BD')}$ で折る。$${R('O')}$ の角は $90^\\circ$、$${R('OA=OC')}$ だから$${R('A')}$ は $${R('C')}$ に重なる。`, `ひらくと、重なった辺は等しい。<br>$${R('AB=CB')}$、$${R('AD=CD')}$`, `平行四辺形だから $${R('AB=DC')}$。<br>4つの辺が等しいので、${Q4} は<b style="white-space:nowrap">ひし形</b>${s.b === M.AC ? '（このときは正方形）' : ''}。`],
   both: () => ['対角線の長さと、交わる角を変える。'],
   judge: s => { const pe = s.c === 'perp', nm = pe ? 'ひし形' : '長方形', co = pe ? '垂直に交わる' : '長さの等しい', ok = !s.p && !s.q, seg = s.p ? ['OA', 'OC'] : ['OB', 'OD']; if ((s.p || s.q) < 0) seg.reverse();
     return [`${co}2本の対角線を、それぞれの中点で交わるように置く。`, `はしの4点を結ぶと、${Q4} は${nm}になる。`, ok ? `$p=0,\\ q=0$ なら、それぞれの中点で交わり、${nm}になる。` : `$${R('BD')}$ を平行移動する。対角線は${pe ? '垂直' : '同じ長さ'}のままなのに、${Q4} は${nm}ではない（反例）。`,
@@ -155,7 +157,7 @@ MA.define({
   readout: s => {
     const n = s.st;
     if (s.m === 'eq') { const { o, k } = M.base(s.x); return n < 6 ? [] : [['○', `$${num(o)}^\\circ$`, SIDE], ['×', `$${num(k)}^\\circ$`, C.gold], ['○＋×', `$${num(o + k)}^\\circ$`, LEN]]; }
-    if (s.m === 'judge' && n >= 2) { const pe = s.c === 'perp', ok = !s.p && !s.q; return [[pe ? PE : EQ, yes(true), pe ? PERP : LEN], [`$${R('OA=OC')}$、$${R('OB=OD')}$`, yes(ok), MID], [Q4, `${pe ? 'ひし形' : '長方形'}${ok ? '' : 'ではない'}`, SIDE]]; }
+    if (s.m === 'judge' && n >= 2) { const pe = s.c === 'perp', ok = !s.p && !s.q; return [[pe ? PE : EQ, yes(true), pe ? PERP : LEN], ['中点で交わる', `$${R('OA=OC')}$ は${yes(!s.p)}<br>$${R('OB=OD')}$ は${yes(!s.q)}`, MID], [Q4, `${pe ? 'ひし形' : '長方形'}${ok ? '' : 'ではない'}`, SIDE]]; }
     return []; },
   cases: s => { if (s.m !== 'both') return { groups: [] }; const e = s.b === M.AC, p = s.y === 90; return { groups: [{ title: '平行四辺形の対角線の条件', items: [{ when: 'どちらもない', then: '平行四辺形', on: !e && !p }, { when: EQ, then: '長方形（4つの角が等しい）', on: e && !p }, { when: PE, then: 'ひし形（4つの辺が等しい）', on: !e && p }, { when: '両方', then: '正方形（角も辺も等しい）', on: e && p }] }] }; },
   points: [

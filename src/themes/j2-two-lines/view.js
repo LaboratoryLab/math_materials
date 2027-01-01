@@ -7,16 +7,17 @@ const col = (c, t) => `$\\textcolor{${c}}{${t}}$`, sg = v => v < 0 ? `(${num(v)}
 const E1 = col(COL.a, 'x+y=5'), E2 = k => col(COL.b, TEX[k]);
 
 const STEPS = s => { const k = free(s) ? 'one' : s.k; return [
-  '①も②も成り立つ $x,\\ y$ の組は、どこにあるか。まず、①だけを考える。',
+  '①も②も成り立つ $x,\\ y$ は、どこにあるか。まず①だけを考える。',
   `点 $\\mathrm{P}$ の座標 $(x,\\ y)$ を①に代入する。${E1} になる点はどこにあるか。`,
   '$x$ も $y$ も整数の点を全部調べて、①が成り立つ点だけを残す。$x$ が $1$ つ決まると、$y$ も $1$ つ決まる。',
   `$x$ が小数でも、同じように解がある。①は ${col(COL.a, 'y=-x+5')}（一次関数）だから、解の点は<b>直線</b>になる。`,
   `②の解も調べる。②は ${col(COL.b, `y=${SOLVED[k]}`)} だから、${{ one: 'これも直線になる。', none: 'これも直線になる。', all: '①と<b>同じ直線</b>になる。' }[k]}`,
-  { one: '同じ $x$ で、①の $y$ と②の $y$ をくらべる。$x=2$ のときだけ、差がなくなる。', none: '同じ $x$ で、①の $y$ と②の $y$ をくらべる。<br>差はいつも ${(-x+5)-(-x+2)=3}$', all: '同じ $x$ で、①の $y$ と②の $y$ をくらべる。どの $x$ でも、$y$ は同じ。' }[k],
+  { one: '同じ $x$ で、①と②の $y$ をくらべる。$x=2$ のときだけ、差がなくなる。', none: '同じ $x$ で、①の $y$ と②の $y$ をくらべる。<br>差はいつも ${(-x+5)-(-x+2)=3}$', all: '同じ $x$ で、①の $y$ と②の $y$ をくらべる。どの $x$ でも、$y$ は同じ。' }[k],
   { one: `①も②も成り立つのは、交点だけ。<b>交点の座標</b> ${col(COL.sol, '(2,\\ 3)')} が、連立方程式の解。`, none: '②は $x+y=2$ と同じ。$x+y$ が同時に $5$ と $2$ になることはない。<b>解はない。</b>', all: '②の両辺を $2$ で割ると、①と同じ式。直線の上のどの点も解で、<b>解は無数にある。</b>' }[k]
 ]; };
 
 /* ---------- 部品 ---------- */
+const HD = 20;   // 持ち手の輪の外（px）。つかむ点の名前は、ここから外に書く
 const X0 = -1, X1 = 6, YB = -1, YT = 6, xs = [-1, 0, 1, 2, 3, 4, 5];   // 調べる点の範囲と、表にのせる x
 const put = (g, x, y, t, dx, dy, o = {}) => g.text(x, y, t, { fixed: true, dx: dx * g.fs, dy: dy * g.fs, ...o });
 const tick = (g, v, hor, t, o = {}) => { const k = 5 * g.u; hor ? g.seg([v, k / g.ky], [v, -k / g.ky], { color: C.ink, w: 1.5 }) : g.seg([k / g.kx, v], [-k / g.kx, v], { color: C.ink, w: 1.5 }); put(g, hor ? v : 0, hor ? 0 : v, t, hor ? 0 : -.5, hor ? .9 : 0, { size: .88, color: '#475569', anchor: hor ? 'm' : 'r', ...o }); };
@@ -26,8 +27,8 @@ const line = (g, e, c, w, o = {}, to = 99) => { const a = g.x0 - .3, b = Math.mi
 const second = (g, s, w, to, o = {}) => line(g, two(s), COL.b, w, { ...(M.meet(ONE, two(s)).kind === 'all' ? { dash: `${num(13 * g.u, 1)} ${num(15 * g.u, 1)}` } : {}), ...o }, to);
 /** 直線の名前。x 軸の下の、線の左どなり（②が右上がりのときは右どなり） */
 const tags = (g, s, a, b) => { const y = -1.62, k = s.k, o = { bold: true };
-  if (a) put(g, 5 - y, y, '① x+y=5', -.75, 0, { ...o, anchor: 'r', color: COL.a });
-  if (b) { if (k === 'one') put(g, 0, y, '② 2x-y=1', .5, 0, { ...o, anchor: 'l', color: COL.b }); else if (k === 'none') put(g, 2 - y, y, '② 2x+2y=4', -.75, 0, { ...o, anchor: 'r', color: COL.b }); else put(g, 5 - y, y, '② 2x+2y=10', -6.1, 0, { ...o, anchor: 'r', color: COL.b }); } };
+  if (a) put(g, 5 - y, y, '① x+y=5', -1.15, 0, { ...o, anchor: 'r', color: COL.a });
+  if (b) { if (k === 'one') put(g, 0, y, '② 2x-y=1', .5, 0, { ...o, anchor: 'l', color: COL.b }); else if (k === 'none') put(g, 2 - y, y, '② 2x+2y=4', -1.15, 0, { ...o, anchor: 'r', color: COL.b }); else put(g, 5 - y, y, '② 2x+2y=10', -6.5, 0, { ...o, anchor: 'r', color: COL.b }); } };
 /** 整数の点を左の列から順に調べる。at: いま調べている x。in: 点が出てくる進み具合 */
 const scan = (g, e, c, at, inn) => {
   for (let x = X0; x <= X1; x++) for (let y = YB; y <= YT; y++) { const u = clamp(at - x + .5, 0, 1), hit = M.ok(e, x, y); if (hit && u > 0) g.pt(x, y, { color: c, r: 3.2 + 3.8 * Math.min(1, u * 1.6) + 2.4 * Math.sin(Math.PI * u) }); else if (u < 1 && inn > 0) g.b.push(`<circle cx="${num(g.X(x), 1)}" cy="${num(g.Y(y), 1)}" r="${num(3.4 * g.u * inn * (1 - u), 1)}" fill="#7b8aa0"/>`); }
@@ -43,7 +44,7 @@ const draw = (g, s) => {
   if (!hide(0, 5)) put(g, 0, 5, '5', .45, -.45, { ...T5, anchor: 'l' }); g.seg([5 * g.u / g.kx, 5], [-5 * g.u / g.kx, 5], { color: C.ink, w: 1.5 });
   if (n < 1) return;
   if (n === 1) { // ① に代入して調べる点
-    const on = M.ok(ONE, s.x, s.y); g.pt(s.x, s.y, { color: on ? COL.a : COL.p, r: on ? 10 : 8 }); put(g, s.x, s.y, 'P', .95, -.1, { bold: true, color: on ? COL.a : COL.p }); return; }
+    const on = M.ok(ONE, s.x, s.y); g.pt(s.x, s.y, { color: on ? COL.a : COL.p, r: on ? 10 : 8 }); put(g, s.x, s.y, 'P', HD / g.fs, s.y ? -.1 : -.6, { bold: true, anchor: 'l', color: on ? COL.a : COL.p }); return; }
   const sweep = (a, b) => g.x0 - .5 + (g.x1 - g.x0 + 1) * prog(st, n, a, b);
   if (n === 2) { scan(g, ONE, COL.a, scanAt(s), prog(st, 2, 0, .1)); return; }
   if (n === 3) { // 間の点も解。つながって直線になる
@@ -64,7 +65,7 @@ const draw = (g, s) => {
   const on1 = M.ok(ONE, s.x, s.y), on2 = M.ok(e, s.x, s.y), sh = prog(st, 6, .9, 1);
   line(g, ONE, COL.a, on1 ? 7.5 : 3, { op: on1 ? 1 : .7 }); second(g, s, on2 ? 7.5 : 3, 99, { op: on2 ? 1 : .7 }); tags(g, s, true, true);
   if (sol && sh > 0) { g.drop(2, 3, { color: COL.sol, w: 2.2 }); tick(g, 2, true, '2', { color: COL.sol, bold: true, size: 1 }); tick(g, 3, false, '3', { color: COL.sol, bold: true, size: 1 }); g.circle([2, 3], 17 * g.u / g.kx, { color: COL.sol, w: 3.4, op: sh }); }
-  const c = on1 && on2 ? COL.sol : on1 ? COL.a : on2 ? COL.b : COL.p; g.pt(s.x, s.y, { color: c, r: 9 }); put(g, s.x, s.y, 'P', sol && on1 && on2 ? 1.6 : .95, -.1, { bold: true, color: c });
+  const c = on1 && on2 ? COL.sol : on1 ? COL.a : on2 ? COL.b : COL.p; g.pt(s.x, s.y, { color: c, r: 9 }); put(g, s.x, s.y, 'P', (sol && on1 && on2 ? 24 * g.u : HD) / g.fs, s.y ? -.1 : -.6, { bold: true, anchor: 'l', color: c });
 };
 /** 左の列から調べていって、いまどこまで来たか */
 function scanAt(s) { const n = N(s), [a, b] = n === 2 ? [.1, .97] : [.08, .62], L = X0 - 1, R = X1 + 1; return L + (R - L) * clamp((s.st - n + 1 - a) / (b - a), 0, 1); }
@@ -77,25 +78,25 @@ const drawFree = (g, s) => {
   put(g, p[0], p[1], '①', up ? -.75 : .8, up ? .55 : -.55, { bold: true, color: COL.a, size: 1.15 });
   const t = s.a > 0 ? [.95, .35] : up ? [s.a < 0 ? .75 : 0, -.9] : [-.85, .5]; put(g, q[0], q[1], '②', t[0], t[1], { bold: true, color: COL.b, size: 1.15 });
   // 切片の文字は、交点と反対の側の、線に乗らない高さ
-  const same = s.b === 5, L = !m.p || m.p[0] >= 0, o = { bold: true, anchor: L ? 'r' : 'l' }, dx = (L ? -1 : 1) * (same && m.p ? 1.15 : .55), dy = a => (a > 0) === L ? -.4 : .45;
+  const same = s.b === 5, L = !m.p || m.p[0] >= 0, o = { bold: true, anchor: L ? 'r' : 'l' }, k = L ? -1 : 1, dx = k * .55, db = k * Math.max(same && m.p ? 1.15 : 0, HD / g.fs), dy = a => (a > 0) === L ? -.4 : .45;
   if (!same) { put(g, 0, 5, '5', dx, dy(-1), { ...o, color: COL.a }); g.pt(0, 5, { color: COL.a, r: 5.5 }); }
-  put(g, 0, s.b, same ? 'b=5' : 'b', dx, same ? .45 : s.a ? dy(s.a) : -.5, { ...o, color: COL.b }); g.pt(0, s.b, { color: COL.b, r: 7 });
+  put(g, 0, s.b, same ? 'b=5' : 'b', db, same ? s.a ? .45 : .8 : !L && q[0] < 1.5 ? 1.1 : s.a ? dy(s.a) : -.65, { ...o, color: COL.b }); g.pt(0, s.b, { color: COL.b, r: 7 });
   if (m.p) g.circle(m.p, 14 * g.u / g.kx, { color: COL.sol, w: 3.2 }).pt(...m.p, { color: COL.sol, r: 6.5 });
 };
 
 /* ---------- 表と結果 ---------- */
 const td = (c, t) => `<span style="color:${c}">${t}</span>`;
 const scanTable = s => { const n = N(s), e = n === 2 ? ONE : two(s), c = n === 2 ? COL.a : COL.b, at = scanAt(s); return { title: `${n === 2 ? '①' : '②'}の解（一部）`, head: ['$x$', ...xs.map(x => `$${x}$`)], rows: [['$y$', ...xs.map(x => at >= x ? td(c, `$${num(M.at(e, x))}$`) : '　')]] }; };
-const check = s => { const { x, y } = s, f = v => num(v, 1), p = v => v < 0 ? `(${f(v)})` : f(v), R = (c, t, l, e) => { const on = M.ok(e, x, y); return [td(c, t), `$${l}=${f(M.lhs(e, x, y))}$`, on ? td(c, '<b>成り立つ</b>') : td('#64748b', '成り立たない')]; };
+const check = s => { const { x, y } = s, f = v => num(v, 1), p = v => v < 0 ? `(${f(v)})` : f(v), R = (c, t, l, e) => { const on = M.ok(e, x, y); return [`${td(c, t)}<br>$${l}=${f(M.lhs(e, x, y))}$`, on ? td(c, '<b>成り立つ</b>') : td('#64748b', '成り立たない')]; };
   const rows = [R(COL.a, '① $x+y=5$', `${f(x)}+${f(y)}`, ONE)]; if (N(s) === 6) rows.push(R(COL.b, `② $${TEX[s.k]}$`, s.k === 'one' ? `2\\times${p(x)}-${f(y)}` : `2\\times${p(x)}+2\\times${f(y)}`, K[s.k]));
-  return { title: '点 $\\mathrm{P}$ の座標を代入する', head: ['式', '左辺の値', ''], rows }; };
+  return { title: '点 $\\mathrm{P}$ の座標を左辺に代入する', rows }; };
 
 MA.define({
   id: 'j2-two-lines', subject: 'J2', unit: '一次関数',
   title: '連立方程式の解とグラフの交点',
   lead: '二元一次方程式の解を点に表すと直線になる。2つの直線の交点の座標が連立方程式の解で、平行なら解はなく、重なれば無数にある。',
-  problem: s => `連立方程式 $\\begin{cases}\\textcolor{${COL.a}}{x+y=5}&\\text{…①}\\\\\\textcolor{${COL.b}}{${TEX[s.k]}}&\\text{…②}\\end{cases}$ ` + (free(s) ? 'の解がないのは、$a,\\ b$ がどんな値のときか。また、解が無数にあるのはどんなときか。' : 'の解は何組あるか。グラフを使って調べなさい。'),
-  vary: s => free(s) ? '$a$（直線②の傾き）を $-3$ から $2$ まで、$b$（直線②の切片）を $2$ から $8$ まで' : N(s) === 5 ? '$x$（$y$ の値をくらべる所）を $0$ から $3.5$ まで' : '点 $\\mathrm{P}$ の $x$ 座標を $-1$ から $6$ まで、$y$ 座標を $0$ から $6$ まで',
+  problem: s => `連立方程式 $\\begin{cases}\\textcolor{${COL.a}}{x+y=5}&\\text{…①}\\\\\\textcolor{${COL.b}}{${TEX[s.k]}}&\\text{…②}\\end{cases}$ ` + (free(s) ? 'の解がないのは、$a,\\ b$ がどんな値のときか。また、解が無数にあるのはどんなときか。' : 'の解は何組か。グラフで調べなさい。'),
+  vary: s => free(s) ? '$a$（直線②の傾き）を $-3$ から $2$ まで、$b$（直線②の切片）を $2$ から $8$ まで' : '点 $\\mathrm{P}$ の座標（$2$・$7$ 段階目）、$y$ をくらべる $x$ の値（$6$ 段階目）',
   params: [
     { key: 'k', type: 'choice', pick: true, label: '②の式', init: 'one', options: Object.keys(TEX).map(k => [k, `$${TEX[k]}$`]) },
     { key: 'st', type: 'step', init: 0, ms: n => [0, 2200, 5200, 3800, 5600, 3600, 3000][n], steps: STEPS, when: s => !free(s) },

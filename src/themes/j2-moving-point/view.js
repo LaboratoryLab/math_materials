@@ -60,7 +60,8 @@ const drawFig = (g, s) => {
     if (!ab && r.h * g.kx > 2.3 * g.fs) { if (r.i) put(g, [W, H - r.h / 2], t, .45, 0, { ...o, anchor: 'l' }); else put(g, [P[0], H * .6], t, P[0] < W / 2 ? .4 : -.4, 0, { ...o, anchor: P[0] < W / 2 ? 'l' : 'r' }); }
   }
   g.pt(P[0], P[1], { color: C.ink, r: 8 });
-  const d = ab ? [[.75, -.8], [.95, 0], [.75, .85]][x > W + H ? 2 : x >= W ? 1 : 0] : x >= W ? [.95, 0] : [.5 - x / 12, .95]; put(g, P, 'P', d[0], d[1], { bold: true });
+  const e = .38 + 19 / g.fs, c = .36 + 13.5 / g.fs, d = ab ? [[c, -c], [e, 0], [c, c]][x > W + H ? 2 : x >= W ? 1 : 0] : x >= W ? [e, 0] : [.5 - x / 12, e]; // 持ち手の輪（半径18px）の外に書く
+  put(g, P, 'P', d[0], d[1], { bold: true });
 };
 
 /* ---------- 図2：グラフ。横軸は、まっすぐにのばした通り道 ---------- */
@@ -76,8 +77,8 @@ const drawGraph = (g, s) => {
   g.poly(path(0, L), { close: false, color: '#cbb98a', w: 3 });
   if (x > 0) g.poly(path(0, x), { close: false, color: COL.way, w: 6 });
   if (same) g.seg([same[0], 0], [same[1], 0], { color: COL.h, w: 6 });
-  cut.forEach((c, i) => { const p = at(c), t = un.dir[Math.max(0, i - 1)] - Math.PI / 2, o = flat ? 2.02 : .95, tr = n === last(s) && i && i < cut.length - 1 && prog(s.st, n, .6, 1) > .3; // 角の文字は、通り道の外側
-    g.pt(p[0], p[1], { color: COL.way, r: 4.5 }); put(g, p, 'BCDA'[i], o * Math.cos(t), -o * Math.sin(t), { color: tr ? COL.turn : COL.way, bold: true }); if (flat && i) put(g, p, num(c), 0, .95); });
+  cut.forEach((c, i) => { const p = at(c), t = un.dir[Math.max(0, i - 1)] - Math.PI / 2, o = flat ? 2.02 : .95, tr = n === last(s) && i && i < cut.length - 1 && prog(s.st, n, .6, 1) > .3; // 角の文字は、通り道の外側。B だけは、y 軸の線をよけて左へ
+    g.pt(p[0], p[1], { color: COL.way, r: 4.5 }); put(g, p, 'BCDA'[i], o * Math.cos(t) - (i ? 0 : .65 * a1 * a2), -o * Math.sin(t), { color: tr ? COL.turn : COL.way, bold: true }); if (flat && i) put(g, p, num(c), 0, .95); });
   if (n < 3) { const p = at(x); g.pt(p[0], p[1], { color: C.ink, r: 8 }); put(g, p, 'P', flat ? 0 : .9, flat ? -1.1 : -.5, { bold: true }); if (flat && x * g.kx > 2.4 * F) put(g, [x / 2, 0], 'x', 0, -.9, { color: COL.way, bold: true, size: 1.1 }); return; }
   if (n === 3 && prog(s.st, 3, .2, .22) === 0) return; // B にもどるまで
   const to = Math.max(x, s.st < n ? (n > 3 ? stop[n - 1] : 0) : stop[n]), f = v => M.at(k, v).y, flatTo = k === 'ab' ? [W, W + H] : [0, W];

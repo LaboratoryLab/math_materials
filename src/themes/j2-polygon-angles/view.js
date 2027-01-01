@@ -52,7 +52,7 @@ function drawIn(g, s) {
   if (!mid && st > 1 && st <= k.off) B.forEach(([q, a], i) => { if (each(i, 2, .05, .85) > .6 && mark < .5) name(g, q, a, String(i + 1), col(i), 1); });
   if (p(k.off, .8, 1) > .5) B.forEach(([q, a], i) => name(g, q, a, '180°', col(i), 1.05, { size: .95 }));
   if (!mid) { if (e < .02) { name(g, V[0], 90, 'A', INK, .95); g.pt(...V[0], { color: INK, r: 5 }); } }
-  else if (e < .02) { g.pt(...M.P, { color: st > 2.8 ? EXTRA : INK, r: 5 }); if (st < 2) { const c = R.map(({ T }) => M.corner(T, 0)).reduce((a, b) => b.w > a.w + .1 ? b : a); name(g, M.P, c.a0 + c.w / 2, 'P', INK, c.w > 60 ? 1.05 : 1.5); } } // P は、いちばん広いすきまに置く
+  else if (e < .02) { g.pt(...M.P, { color: st > 2.8 ? EXTRA : INK, r: 5 }); { const c = R.map(({ T }) => M.corner(T, 0)).reduce((a, b) => b.w > a.w + .1 ? b : a); name(g, M.P, c.a0 + c.w / 2, 'P', st > 2 ? EXTRA : INK, st > 2 ? r * g.kx / g.fs + .8 : c.w > 60 ? 1.05 : 1.5); } } // P は、いちばん広いすきまに置く。角の印が出たあとは、そのすぐ外
   if (p(k.end, .4, .6) > .5) words(g, mid ? [[`180°×${n}`], [' - '], ['360°', EXTRA]] : [[`180°×(${n}-2)`]]);
 }
 

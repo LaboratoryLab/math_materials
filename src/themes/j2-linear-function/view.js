@@ -26,7 +26,7 @@ const STEPS = s => { const o = cur(s), { a, b } = o, A = fr(ab(a));
   const w = s.w, r = MA.round(a * w), ok = M.whole(a * w); return [
     '$y=ax+b$ の $a$ と $b$ の値は、グラフのどこから読みとれるか。',
     `まず、$y$ 軸と交わる点を見る。切片は $${b}$。これが $b$ の値になる。`,
-    '切片の点から右へ進み、グラフが<b>方眼の角</b>をちょうど通る所をさがす。',
+    '切片の点から右へ進み、グラフが<b>方眼の角</b>を通る所をさがす。',
     ok ? `右へ $${w}$、${ud(r)} $${ab(r)}$ 進むから、傾きは $${M.go(a)[0] === w ? '' : `\\dfrac{${r}}{${w}}=`}${fr(a)}$。<br>直線の式は $${eq(a, b)}$` : `右へ $${w}$ の所は、方眼の角を通らないので、$y$ の増加量が読みとれない。ほかの所をさがす。`]; };
 
 /* ---------- 部品 ---------- */
@@ -37,7 +37,7 @@ const paper = (g, s, o) => {
   const X = g.X(0), Y = g.Y(0), T = g.pad[0], R = g.w - g.pad[1], q = 7 * g.u, r = v => MA.round(v, 1), up = o.b < 0, lf = (o.a > 0) === up;
   g.grid({ step: 1 }).seg([g.x0, 0], [g.x1, 0], { color: C.ink, w: 1.7 }).seg([0, g.y0], [0, g.y1], { color: C.ink, w: 1.7 });
   g.b.push(`<path d="M${r(R + 5)} ${r(Y)}l${r(-q * 1.5)} ${r(-q * .6)}v${r(q * 1.2)}zM${r(X)} ${r(T - 5)}l${r(-q * .6)} ${r(q * 1.5)}h${r(q * 1.2)}z" fill="${C.ink}"/>`);
-  put(g, g.x1, 0, 'x', -.3, .95); put(g, 0, g.y1, 'y', .85, .35);
+  put(g, g.x1, 0, 'x', -.3, .95); put(g, 0, g.y1, 'y', s.q !== 'g' && o.a > 0 ? -.85 : .85, .35);
   const sd = o.a > 0 ? up ? [-.65, -.75] : [.7, .8] : up ? [.7, -.75] : [-.65, .8]; if (s.q !== 'g' || N(s) < 3 || o.b) put(g, 0, 0, 'O', sd[0], sd[1]); // 切片の点が原点に重なるときは、切片の文字だけを出す
   const t = { size: .85, color: '#475569' };
   if (s.q === 'g' && N(s) < 3) return; // 値を読まない段階では、目もりの数字を出さない
@@ -52,11 +52,18 @@ const name = (g, o, t, end, up, color = COL.fn) => {
   const W = (/frac/.test(t) ? 4.4 : .58 * t.length) * g.fs / g.kx, e = (/frac/.test(t) ? 2 : 1.5) * g.fs / g.ky, mg = W * (.55 + (o.a && (up === o.a > 0 ? -1 : 1) === end ? .6 * Math.min(1, ab(o.a)) : 0)), lim = end > 0 ? g.x1 - mg : g.x0 + mg, ys = o.a ? [(g.y0 + e - o.b) / o.a, (g.y1 - e - o.b) / o.a].sort((p, q) => p - q) : [-99, 99], x = end > 0 ? Math.min(lim, ys[1]) : Math.max(lim, ys[0]);
   g.side([x - 1, M.y(o, x - 1)], [x + 1, M.y(o, x + 1)], t, { from: [x, M.y(o, x) + (up ? -1 : 1)], gap: (/frac/.test(t) ? 12 : 8) * g.u, color, bold: true, size: 1.05 });
 };
+/** 持ち手の輪（半径18px）の外に文字を置くための部品。inkW：数字の幅、off：輪の中心から縦に dy はなれた文字の、横の間 */
+const inkW = (g, t, z) => [...t].reduce((u, c) => u + (c === '.' ? .25 : c === '-' ? .56 : .5), 0) * g.fs * z, off = (g, dy, z = 1) => Math.sqrt(Math.max(0, 20 ** 2 - Math.max(0, ab(dy) - .34 * z * g.fs) ** 2));
+/** 増加量の数字。横：線分のまん中（短いときは、持ち手から少し右）。x 軸がすぐ近くなら、線分と軸のまん中。縦：線分の右 */
+const incs = (g, P, K, Q, [tx, ty, flat], z, dn) => {
+  if (tx) { const near = P[1] * g.ky * (dn ? -1 : 1), h = near > 0 && near < 1.75 * z * g.fs ? Math.max(.62 * z * g.fs, near / 2) : (dn ? .8 : .86) * z * g.fs, L = (K[0] - P[0]) * g.kx, x = Math.min(Math.max(L / 2, off(g, h, z) + inkW(g, tx, z) / 2), Math.max(L, L / 2)); g.text(P[0], P[1], tx, { fixed: true, dx: flat ? L / 2 : x, dy: flat ? -19 - .4 * g.fs : dn ? -h : h, color: COL.dx, bold: true, size: z }); }
+  if (ty) g.text(K[0], (K[1] + Q[1]) / 2, ty, { fixed: true, anchor: 'l', dx: Math.max(.45 * z * g.fs, off(g, (Q[1] - K[1]) * g.ky / 2, z)), color: COL.dy, bold: true, size: z });
+};
 /** 三角形。横は x の増加量、縦は y の増加量。lab: [横の文字, 縦の文字] */
 const tri = (g, T, lab, { w = 4.6, fop = .18, dash, op } = {}) => {
   const [P, K, Q] = T, dn = Q[1] < P[1]; g.poly(T, { color: 'none', fill: COL.fn, fop });
   g.seg(P, K, { color: COL.dx, w, ...(op === undefined ? {} : { op }) }); if (ab(Q[1] - K[1]) > 1e-9) g.seg(K, Q, { color: COL.dy, w, ...(dash ? { dash } : {}), ...(op === undefined ? {} : { op }) });
-  if (lab) { if (lab[0]) put(g, (P[0] + K[0]) / 2, P[1], lab[0], 0, dn ? -.8 : .85, { color: COL.dx, bold: true }); if (lab[1]) put(g, K[0], (K[1] + Q[1]) / 2, lab[1], .45, 0, { anchor: 'l', color: COL.dy, bold: true }); }
+  if (lab) incs(g, P, K, Q, lab, 1, dn);
 };
 const val = v => num(v, 3);
 
@@ -86,12 +93,12 @@ const inner = (g, o, p) => { for (let i = 0; i < H0; i++) { const T = M.tri(o, p
 /** よせた線分のつぎ目 */
 const joints = (g, S) => { const d = 4.6 * g.u; S.forEach((q, i) => { if (i) { const [x, y] = q.h[0]; g.seg([x, y - d / g.ky], [x, y + d / g.ky], { color: C.ink, w: 1.8 }); } if (i < S.length - 1) { const [x, y] = q.v[1]; g.seg([x - d / g.kx, y], [x + d / g.kx, y], { color: C.ink, w: 1.8 }); } }); };
 const ends = (g, T) => { const r = clamp((T[1][0] - T[0][0]) * g.kx * .2, 4.6, 7); g.pt(T[0][0], T[0][1], { color: COL.fn, r }).pt(T[2][0], T[2][1], { color: COL.fn, r }); };
-const labels = (g, T, dy, dx) => { const dn = dy < 0; put(g, (T[0][0] + T[1][0]) / 2, T[0][1], val(dx), 0, dn ? -.85 : .9, { color: COL.dx, bold: true, size: 1.1 }); put(g, T[1][0], (T[1][1] + T[2][1]) / 2, val(dy), .5, 0, { anchor: 'l', color: COL.dy, bold: true, size: 1.1 }); };
+const labels = (g, T, dy, dx) => incs(g, ...T, [val(dx), val(dy)], 1.1, dy < 0);
 
 /* ---------- 問い2：グラフをかく ---------- */
 const drawG = (g, s, o) => {
   const { a, b } = o, n = N(s), st = s.st, O = { a, b: 0 }, hi = b >= 0, low = ab(a) < 1, e0 = low ? a * b >= 0 ? 1 : -1 : (a > 0) === hi ? -1 : 1; // 上にある直線の名前は上の側、下にある直線の名前は下の側へ（a>0 なら、上の直線は左の端、下の直線は右の端）。傾きが小さいときは、x 軸からはなれていく端に置き、軸の数字に重ねない
-  const nmO = () => name(g, O, 'y=ax', -e0, !hi, '#5f7fd6'), nm = () => name(g, o, 'y=ax+b', e0, hi), bl = () => put(g, 0, b, 'b', -.65, a < 0 ? .6 : -.6, { color: COL.b, bold: true, size: 1.1 });
+  const nmO = () => name(g, O, 'y=ax', -e0, !hi, '#5f7fd6'), nm = () => name(g, o, 'y=ax+b', e0, hi), bl = () => put(g, 0, b, 'b', -19 / g.fs, a < 0 ? .6 : -.6, { anchor: 'r', color: COL.b, bold: true, size: 1.1 });
   const xs = MA.range(-6, 6).filter(x => Math.max(ab(a * x), ab(a * x + b)) <= 6.4);
   if (n < 3) {
     const u = n < 1 ? 0 : n === 1 ? prog(st, 1, .25, .95) : 1, mv = n === 2 ? prog(st, 2, .1, .85) : 0;
@@ -104,7 +111,7 @@ const drawG = (g, s, o) => {
   if (n === 3) { const u = prog(st, 3, .2, .7), k = 1 - prog(st, 3, 0, .2); if (k > 0) { line(g, O, { color: COL.base, op: MA.round(k, 2) }); xs.forEach(x => g.seg([x, a * x], [x, a * x + b], { color: COL.b, w: 3.6, op: MA.round(k, 2) })); } line(g, o); nm(); if (b) g.seg([0, 0], [0, b * u], { color: COL.b, w: 5.5 }); if (u === 1) { g.pt(0, b, { color: COL.b, r: 8 }); bl(); } return; }
   const [m, r] = M.go(a), k = n === 4 ? 1 - prog(st, 4, 0, .2) : 0, u = n === 4 ? prog(st, 4, .28, .58) : 1, v = n === 4 ? prog(st, 4, .6, .9) : 1;
   if (k > 0) { line(g, o, { op: MA.round(k, 2) }); if (b) g.seg([0, 0], [0, b], { color: COL.b, w: 5.5, op: MA.round(k, 2) }); }
-  if (u > 0) tri(g, [[0, b], [m * u, b], [m * u, b + r * v]], [u === 1 ? val(m) : '', v === 1 && r ? val(r) : ''], { fop: v === 1 ? .18 : 0 });
+  if (u > 0) tri(g, [[0, b], [m * u, b], [m * u, b + r * v]], [u === 1 ? val(m) : '', v === 1 && r ? val(r) : '', !r], { fop: v === 1 ? .18 : 0 });
   if (n === 5) { const z = prog(st, 5, 0, .8), q = z * (Math.max(-g.x0, g.x1) + 3); if (z > 0) g.seg([m / 2 - q, a * (m / 2 - q) + b], [m / 2 + q, a * (m / 2 + q) + b], { color: COL.fn, w: 4 }); if (z === 1) low ? nm() : name(g, o, 'y=ax+b', a * b > 0 ? -1 : 1, a >= 0); }
   g.pt(0, b, { color: COL.b, r: 8 }); bl(); if (v === 1) g.pt(m, b + r, { color: COL.fn, r: 8 });
 };
@@ -134,10 +141,10 @@ MA.define({
   id: 'j2-linear-function', subject: 'J2', unit: '一次関数',
   title: '一次関数の変化の割合とグラフ',
   lead: '同じ三角形をつないだ階段で、変化の割合がどこでも同じになる理由を見る。傾きと切片からグラフをかき、グラフから式を読む。',
-  problem: s => s.q === 'r' ? `一次関数 $${eq(F[s.f].a, F[s.f].b)}$ で、$x$ の値がどこからどれだけ増加しても、変化の割合 $${INC}$ は同じといえるか。`
-    : s.q === 'g' ? '$y=ax+b$ のグラフは、$y=ax$ のグラフをどのように動かしたものか。また、$a$ と $b$ の値をもとに $y=ax+b$ のグラフをかきなさい。'
-      : `図の直線${{ a: 'ア', i: 'イ', u: 'ウ' }[s.k]}は、一次関数 $y=ax+b$ のグラフである。$a$ と $b$ の値を読みとって、直線の式を求めなさい。`,
-  vary: s => s.q === 'r' ? '測り始めの $x$ を $-2$ から $1$ まで、$x$ の増加量を $0.5$ から $3$ まで（$5$・$6$ 段階目）' : s.q === 'g' ? '$a$（傾き）を $-2$ から $2$ まで、$b$（切片）を $-3$ から $3$ まで' : '切片の点から右へ進む量を $1$ から $4$ まで（$3$ 段階目から）',
+  problem: s => s.q === 'r' ? `一次関数 $${eq(F[s.f].a, F[s.f].b)}$ で、$x$ がどこからどれだけ増加しても、変化の割合 $${INC}$ は同じか。`
+    : s.q === 'g' ? '${y=ax+b}$ のグラフは、${y=ax}$ のグラフをどのように動かしたものか。また、$a$ と $b$ の値をもとに、グラフをかきなさい。'
+      : `図の直線${{ a: 'ア', i: 'イ', u: 'ウ' }[s.k]}は、一次関数 $\{y=ax+b}$ のグラフである。$a$ と $b$ の値を読みとり、式を求めなさい。`,
+  vary: s => s.q === 'r' ? '測り始めの $x$（$5$・$6$ 段階目）、$x$ の増加量（$6$ 段階目）' : s.q === 'g' ? '$a$（傾き）を $-2$ から $2$ まで、$b$（切片）を $-3$ から $3$ まで' : '切片の点から右へ進む量（$3$ 段階目から）',
   params: [
     { key: 'q', type: 'choice', pick: true, label: '問い', init: 'r', options: [['r', '変化の割合'], ['g', 'グラフをかく'], ['e', '式を読む']] },
     { key: 'f', type: 'choice', label: '式', init: 'u', options: Object.keys(F).map(k => [k, `$${eq(F[k].a, F[k].b)}$`]), when: s => s.q === 'r' },

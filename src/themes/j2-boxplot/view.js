@@ -2,6 +2,8 @@
 const { C, num } = MA, M = MA.math['j2-boxplot'], P = MA.prog;
 const INK = '#22304d', GREY = '#5b6780', PALE = '#b8c2d3', DOT = '#8fa3c4', QC = [C.main, C.max, C.min];   // QC：第1・第2・第3四分位数の色
 const q = m => s => s.m === m, fade = p => p <= 0 ? null : MA.round(p, 3), F = { fixed: true }, Z = g => g.fs / 18;
+/** 「14日」「$27$ 分」などが、数と単位の間で折れないようにする */
+const nz = x => x.replace(/(?:[A-C] |[A-C]が)?(?:\$[^$ぁ-龥]*\$|\d+) ?(?:日|分|人|番目|つ)(?:以上|以下|前)?/g, m => `<span style="white-space:nowrap">${m}</span>`);
 const QN = ['第1四分位数', '第2四分位数（中央値）', '第3四分位数'];
 
 /* ---------- 問い1：かき方（四分位数の位置から箱ひげ図へ） ---------- */
@@ -109,7 +111,7 @@ function drawComp(g, s) {
     const t = ex > .5 ? `${M.count(E[k], v => v <= x)}日` : sum > .9 ? n && n < 20 ? `${n}日以上` : `${n}日` : '';
     if (t) g.text(nx, y + .15, t, { ...F, dx: -2.1 * g.fs, dy: -1.55 * g.fs, bold: true, size: .95, color: C.main });
   });
-  if (line > 0) { g.seg([x, TC], [x, TC + (GA - TC) * line], { color: C.gold, w: 4 }); g.text(x, TC, 'x', { ...F, dy: -11 * z, bold: true, size: 1.15, color: C.gold }); }
+  if (line > 0) { g.seg([x, TC], [x, TC + (GA - TC) * line], { color: C.gold, w: 4 }); g.text(x, TC, 'x', { ...F, dy: -20 - .52 * g.fs, bold: true, size: 1.15, color: C.gold }); }
   if (hot > 0) Object.entries(RC).forEach(([k, y]) => g.seg([M.FIVE[k][3], y - BH - .3], [M.FIVE[k][3], y + BH + .3], { color: QC[2], w: 7, op: fade(hot) })); // x の線と重なっても見えるように、あとでかく
 }
 const HM = 7.2, RM = rowsOf(['A', 'B'], HM), TM = GA + 2 * HM;
@@ -129,11 +131,11 @@ const where = r => r.length > 1 ? `${r[0]}番目と${r[1]}番目の間` : `${r[0
 const makeSteps = s => {
   const a = data(s), n = a.length, r = M.summary(a), x = r.seats, two = x.q2.length > 1, v = x.q2.map(i => a[i - 1]);
   return [
-    `小さい順に並んだ $${n}$ 人の時間。同じ人数ずつ4つに分ける位置はどこか。`,
+    `小さい順に $${n}$ 人。同じ人数ずつ4つに分ける位置はどこか。`,
     `両端から同じ人数ずつ数えると、真ん中は${where(x.q2)}。第2四分位数（中央値）は${two ? ` $${v[0]}$ と $${v[1]}$ の平均で` : ''} $${num(r.q2)}$ 分。`,
     `${two ? '前半と後半に分け、' : '真ん中の1人を除いて前半と後半に分け、'}それぞれの真ん中に線を入れる。左が第1四分位数、右が第3四分位数。`,
     '3本の線を、数直線の同じ値の所へ下ろす。第1四分位数から第3四分位数までが箱になる。',
-    '最小値と最大値にも線を入れ、箱とひげで結ぶ。箱ひげ図のでき上がり。',
+    '最小値と最大値にも線を入れ、箱とひげで結ぶ。箱ひげ図の完成。',
     `1人を1つのボールにして、数直線の同じ値の所へ落とす。${s.r ? '四分位数と同じ値の人は、線の上にのる。' : ''}`,
     `4つの区切りに入るのは、どこも $${M.PER}$ 人。長い区切りは値がまばらで、短い区切りは値が集まっている。`,
     `箱の長さが四分位範囲。$${num(r.q3)}-${num(r.q1)}=${num(r.iqr)}$（分）<br>箱の中に、全体の約半分の人がいる。`
@@ -144,7 +146,7 @@ const compSteps = s => {
   const g = M.ok(s.x), c = k => M.count(M.EX[0][k], v => v <= s.x);
   return [
     'かかった時間が $x$ 分以下の日は、電車に間に合う。まず、箱ひげ図だけを見て考える。',
-    `$x=${s.x}$ の所に線を入れる。線より左（線の上もふくむ）なら間に合う。`,
+    `$x=${s.x}$ の所に線を入れる。線より左（線の上も）なら間に合う。`,
     '$20$ 日を4つに分けるから、どの区切りにも $5$ 日ずつ入る。',
     '右のはしまで線の左に入っている区切りの日は、必ず間に合う。その日数を合わせる。',
     `第3四分位数（緑の線）が $x$ 以下なら、区切り3つ分で $15$ 日以上。$x=${s.x}$ のときは${g.length ? join(g) + '。' : '1つもない。'}`,
@@ -153,7 +155,7 @@ const compSteps = s => {
 };
 const av = (e, k) => `$${num(M.mean(M.EX[e][k]), 1)}$ 分`;
 const MEAN = [
-  'まず、箱ひげ図だけを見て考える。平均値は、図のどこかに出ているか。',
+  'まず、箱ひげ図だけを見る。平均値は、図のどこかに出ているか。',
   '20日分のデータの例1。1つの点が1日。点を4つに分けると、下の箱ひげ図になる。',
   `例1の平均値は、Aが${av(0, 'A')}、Bが${av(0, 'B')}。Bのほうが小さい。`,
   `例2：点が動いても、箱ひげ図は同じ。平均値は、Aが${av(1, 'A')}、Bが${av(1, 'B')}。Aのほうが小さい。`
@@ -165,26 +167,28 @@ MA.define({
   id: 'j2-boxplot', subject: 'J2', unit: 'データの比較',
   title: '四分位数と箱ひげ図',
   lead: '小さい順に並べたデータに四分位数の線を入れ、その線から箱ひげ図をかく。できた箱ひげ図を3つ並べて、データを比べる。',
-  problem: s => s.m === 'comp' ? `駅までの道A、B、Cでかかった時間を $20$ 日ずつ調べた。電車の $x$ 分前に家を出て、$15$ 日以上間に合うといえる道を答えなさい。`
+  problem: s => nz(s.m === 'comp' ? `駅までの道A、B、Cでかかった時間を $20$ 日ずつ調べた。電車の $x$ 分前に家を出て、$15$ 日以上間に合うといえる道を答えなさい。`
     : s.m === 'mean' ? '駅までの道A、Bでかかった時間を $20$ 日ずつ調べた。この箱ひげ図から、平均値が小さいのはどちらか決められるといえるか。'
-    : `$${data(s).length}$ 人の1日の読書時間（分）を、小さい順に並べた。四分位数を求めて箱ひげ図をかき、4つの区切りに入る人数を比べなさい。`,
-  vary: s => s.m === 'comp' ? '$x$（電車が出る何分前に家を出るか）を $12$ から $46$ まで' : s.m === 'mean' ? 'データの例1と例2（箱ひげ図は同じ）' : '人数（$12$ 人から $15$ 人まで）',
+    : `$${data(s).length}$ 人の1日の読書時間（分）を、小さい順に並べた。四分位数を求めて箱ひげ図をかき、区切りごとの人数を比べなさい。`),
+  vary: s => s.m === 'comp' ? '$x$（電車が出る何分前に家を出るか）を $12$ から $46$ まで' : s.m === 'mean' ? 'データ（「次へ」で例1から例2に変わる。箱ひげ図は同じ）' : '人数（$12$ 人から $15$ 人まで）',
   params: [
     { key: 'm', type: 'choice', pick: true, label: '問い', init: 'make', options: [['make', 'かき方'], ['comp', '3つを比べる'], ['mean', '平均値']], onset: () => ({ st: 0 }) },
     { key: 'r', type: 'choice', label: '人数', init: 0, options: M.SETS.map((a, i) => [i, `${a.length}人`]), onset: () => ({ st: 0 }), when: q('make') },
-    { key: 'st', type: 'step', init: 0, ms: (i, s) => (s.m === 'make' ? [0, 3200, 3000, 2600, 2600, 5000, 800, 1400] : s.m === 'comp' ? [0, 1400, 2200, 2000, 1200, 3200] : [0, 3000, 1400, 3000])[i], steps: s => s.m === 'comp' ? compSteps(s) : s.m === 'mean' ? MEAN : makeSteps(s) },
+    { key: 'st', type: 'step', init: 0, ms: (i, s) => (s.m === 'make' ? [0, 3200, 3000, 2600, 2600, 5000, 800, 1400] : s.m === 'comp' ? [0, 1400, 2200, 2000, 1200, 3200] : [0, 3000, 1400, 3000])[i], steps: s => (s.m === 'comp' ? compSteps(s) : s.m === 'mean' ? MEAN : makeSteps(s)).map(nz) },
     { key: 'x', label: '$x$', name: 'x', min: 12, max: 46, step: 1, init: 30, marks: [20, 27, 33, 37], when: q('comp') }
   ],
   plots: [
     { ratio: .85, when: q('make'), view: { x: [0, 62], y: [0, 10.7], pad: [6, 16, 6, 12] }, draw: drawMake },
-    { ratio: .98, when: q('comp'), view: (s, w, h) => ({ x: [X0, X1], y: [0, TC + 1.3], pad: [4, 10, 4, 4.3 * fsOf(w, h)] }), draw: drawComp, handles: s => s.st >= 1 ? [{ x: s.x, y: TC, name: 'x', move: x => ({ x: Math.round(x) }) }] : [] },
+    { ratio: .98, when: q('comp'), view: (s, w, h) => ({ x: [X0, X1], y: [0, TC], pad: [23 + .9 * fsOf(w, h), 10, 4, 4.3 * fsOf(w, h)] }), draw: drawComp, handles: s => s.st >= 1 ? [{ x: s.x, y: TC, name: 'x', move: x => ({ x: Math.round(x) }) }] : [] },
     { ratio: .8, when: q('mean'), view: (s, w, h) => ({ x: [X0, X1], y: [0, TM + .3], pad: [4, 10, 4, 2.3 * fsOf(w, h)] }), draw: drawMean }
   ],
   thumb: { st: 6 }, thumbPlot: 0,
   table: (s, on) => {
+    if (s.m === 'mean') { const k2 = s.st > 1.5, k3 = s.st > 2.5, E = k2 ? k3 ? [0, 1] : [0] : []; // 平均値は、図に出た段階で表にも入れる
+      return { head: ['道', '中央値', ...(k2 ? E.map(e => `例${e + 1}の平均値`) : ['平均値'])], rows: Object.keys(RM).map(k => [k, `$${M.FIVE[k][2]}$ 分`, ...(k2 ? E.map(e => `<span style="color:${C.accent}">${av(e, k)}</span>`) : ['？'])]), note: k3 ? '箱ひげ図は同じなのに、平均値が小さいほうが入れかわった。' : '' }; }
     if (s.m !== 'comp') return null;
     const D = [10, 15], K = Object.keys(M.FIVE), best = d => K.reduce((u, k) => M.need(k, d) < M.need(u, d) ? k : u);
-    return { title: '間に合うといえるのは、何分前に出るときか', head: ['道', '半分（10日）以上', '$\\dfrac34$（15日）以上'], rows: K.map(k => [k, ...D.map(d => ({ calc: k + d, label: '何分前', ask: 'を見る', value: `$${M.need(k, d)}$ 分前` }))]),
+    return { title: '間に合うといえる $x$ の、いちばん小さい値', head: ['道', '半分（10日）以上', '$\\dfrac34$（15日）以上'], rows: K.map(k => [k, ...D.map(d => ({ calc: k + d, label: '$x$', ask: 'の値を見る', value: `$${M.need(k, d)}$` }))]),
       note: K.every(k => D.every(d => on(k + d))) ? `家をいちばんおそく出られるのは、半分以上なら <b>${best(10)}</b>、$\\dfrac34$ 以上なら <b>${best(15)}</b>。` : '' };
   },
   readout: s => {

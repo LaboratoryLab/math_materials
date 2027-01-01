@@ -9,7 +9,7 @@ const WIDE = (w, h) => w > h * 1.3, gap = r => .165 * (r.a + r.b);
 const out = s => prog(s.st, 5) - prog(s.st, 6, 0, .28);
 const view = (s, w, h) => {
   const r = M.make(s), fs = MA.clamp(Math.max(w / 34, w > 420 ? Math.sqrt(w * h) / 30 : 0), 15, 24), f = M.frame(r), t = M.apart(r, WIDE(w, h), gap(r)).box, e = out(s);
-  return { x: lerp(f[0], t[0], e), y: lerp(f[1], t[1], e), equal: true, pad: Array(4).fill(Math.round(fs * 1.75)) };
+  return { x: lerp(f[0], t[0], e), y: lerp(f[1], t[1], e), equal: true, pad: Array(4).fill(Math.round(Math.max(fs * 1.75, 19 + .85 * fs))) };
 };
 
 /** 等しい長さの印（n 本） */
@@ -18,7 +18,7 @@ const sector = (g, O, r, a0, a1, fill, color, op = 1) => { if (a1 - a0 < .01) re
 const arc = (g, O, r, a0, a1, color) => g.poly(MA.range(0, 1, 1 / 40).map(u => add(O, unit(a0 + (a1 - a0) * u, r))), { close: false, color, w: 3.2 });
 /** 頂点の文字を置く向き：出ている線分の反対側 */
 const away = (p, ns) => { const v = ns.map(n => { const d = sub(n, p), l = Math.hypot(...d); return [d[0] / l, d[1] / l]; }).reduce((a, b) => add(a, b), [0, 0]), l = Math.hypot(...v) || 1; return [-v[0] / l, -v[1] / l]; };
-const name = (g, p, v, t, color = C.ink) => { const l = Math.hypot(...v) || 1; g.text(...p, t, { fixed: true, anchor: 'm', dx: v[0] / l * g.fs * 1.02, dy: -v[1] / l * g.fs * 1.02, bold: true, color }); };
+const name = (g, p, v, t, color = C.ink, k = 1.02) => { const l = Math.hypot(...v) || 1; g.text(...p, t, { fixed: true, anchor: 'm', dx: v[0] / l * g.fs * k, dy: -v[1] / l * g.fs * k, bold: true, color }); };
 
 function draw(g, s) {
   const r = M.make(s), { P, k, dir, b } = r, st = s.st, n = N(s), rest = st === n, e = out(s), ap = M.apart(r, WIDE(g.w, g.h), gap(r)), v1 = ap.v1.map(v => v * e), v2 = ap.v2.map(v => v * e), O = [0, 0];
@@ -74,7 +74,7 @@ function draw(g, s) {
   const near = { A: ['C', 'D', 'E'], D: ['C', 'A', 'B'], E: ['C', 'B', 'A'], B: ['C', 'E', 'D'] }; if (k === 90) { near.A[1] = 'F'; near.D[1] = 'F'; near.E[1] = 'G'; near.B[1] = 'G'; }
   for (const [T, v] of [[r.one, v1], [r.two, v2]]) for (const c of T) {
     if (c === 'C' && T === r.two && !e) continue;
-    const m = c === 'C' ? unit(-90 + dir.B / 2) : away(P[c], near[c].map(i => P[i])), t = away(P[c], T.filter(i => i !== c).map(i => P[i])), p = add(P[c], v); g.pt(...p, { r: c === 'C' ? 5.6 : 4.8 }); name(g, p, lerp(m, t, e), c);
+    const m = c === 'C' ? unit(-90 + dir.B / 2) : away(P[c], near[c].map(i => P[i])), t = away(P[c], T.filter(i => i !== c).map(i => P[i])), p = add(P[c], v); g.pt(...p, { r: c === 'C' ? 5.6 : 4.8 }); name(g, p, lerp(m, t, e), c, C.ink, c === 'B' ? 1.02 + (19 / g.fs - .5) * (1 - e) : 1.02);
   }
   if (k === 90 && base === 1) for (const c of ['F', 'G']) { name(g, P[c], P[c], c, C.gray); }
 }
@@ -84,12 +84,12 @@ MA.define({
   id: 'j2-two-equilateral', subject: 'J2', unit: '三角形と四角形',
   title: '2つの正三角形とかくれた合同',
   lead: '頂点を共有する2つの正三角形。大きさや向きを変えても、C を中心に60°回すと重なる2つの三角形がある。',
-  problem: s => `${Z(s)} $${R(sq(s) ? 'ACDF' : 'ACD')}$ と${Z(s)} $${R(sq(s) ? 'CBGE' : 'CBE')}$ が、頂点 $${R('C')}$ を共有している。このとき、$${R('AE=DB')}$ となることを証明しなさい。`,
-  vary: s => `$${R('CB')}$（2つ目の${Z(s)}の1辺。$${R('CA')}$ の長さは変えない）と、 $${AN('DCE')}$（2つ目の${Z(s)}の向き）`,
+  problem: s => `${Z(s)} $${R(sq(s) ? 'ACDF' : 'ACD')}$ と${Z(s)} $${R(sq(s) ? 'CBGE' : 'CBE')}$ が、頂点 $${R('C')}$ を共有している。$${R('AE=DB')}$ であることを証明しなさい。`,
+  vary: s => `$${R('CB')}$（2つ目の${Z(s)}の1辺）と、$${AN('DCE')}$（2つ目の向き）`,
   params: [
     { key: 'sh', type: 'choice', pick: true, label: '図形', init: 'tri', options: [['tri', '正三角形'], ['sq', '正方形']] },
     { key: 'st', type: 'step', init: 0, ms: n => ({ 1: 3000, 2: 2200, 3: 2200, 4: 5600, 5: 2400, 6: 6000 })[n], steps: s => [
-      `2つの${Z(s)}が頂点 $${R('C')}$ を共有している。線分 $${R('AE')}$ と $${R('DB')}$ の長さをくらべる。`,
+      `2つの${Z(s)}が頂点 $${R('C')}$ を共有する。$${R('AE')}$ と $${R('DB')}$ の長さをくらべる。`,
       `$${R('AE')}$ を辺にもつ $${T('ACE')}$ と、$${R('DB')}$ を辺にもつ $${T('DCB')}$ を見つける。`,
       `1つ目の${Z(s)}の辺だから $${R('CA=CD')}$`,
       `2つ目の${Z(s)}の辺だから $${R('CE=CB')}$`,
@@ -115,7 +115,7 @@ MA.define({
       a: '<p>対応する角だから $\\angle\\mathrm{DBC}=\\angle\\mathrm{AEC}=35^\\circ$</p><p>$\\angle\\mathrm{DCB}=180^\\circ-60^\\circ=120^\\circ$ だから<br>$\\angle\\mathrm{BDC}=180^\\circ-120^\\circ-35^\\circ=25^\\circ$</p>', show: { sh: 'tri', st: 5, x: 60 } },
     { level: '基本', q: '頂点 $\\mathrm{A}$ を共有する2つの二等辺三角形 $\\mathrm{ABC}$、$\\mathrm{ADE}$ があり、$\\mathrm{AB=AC}$、$\\mathrm{AD=AE}$、$\\angle\\mathrm{BAC}=\\angle\\mathrm{DAE}=40^\\circ$ である。$\\mathrm{A}$ のまわりに $\\mathrm{B,\\ C,\\ D,\\ E}$ がこの順に並び、$\\angle\\mathrm{CAD}=25^\\circ$ のとき、$\\triangle\\mathrm{ABD}$ と合同な三角形と、そのとき使う合同条件を答えなさい。', hint: '$\\angle\\mathrm{BAD}$ と等しい角はどれか。',
       a: '<p>$\\angle\\mathrm{BAD}=40^\\circ+25^\\circ=65^\\circ$、$\\angle\\mathrm{CAE}=25^\\circ+40^\\circ=65^\\circ$</p><p>$\\mathrm{AB=AC}$、$\\mathrm{AD=AE}$ だから $\\triangle\\mathrm{ABD}\\equiv\\triangle\\mathrm{ACE}$</p><p>合同条件：2組の辺とその間の角がそれぞれ等しい。</p>' },
-    { level: '標準', q: '正三角形 $\\mathrm{ABC}$ の辺 $\\mathrm{BC}$ 上に、$\\mathrm{BD}=3\\,\\mathrm{cm}$、$\\mathrm{DC}=5\\,\\mathrm{cm}$ となる点 $\\mathrm{D}$ をとる。$\\mathrm{AD}$ を1辺とする正三角形 $\\mathrm{ADE}$ を、直線 $\\mathrm{AD}$ について $\\mathrm{C}$ と同じ側にかく。線分 $\\mathrm{CE}$ の長さと $\\angle\\mathrm{DCE}$ の大きさを求めなさい。', hint: '$\\mathrm{CE}$ を辺にもつ三角形と合同な三角形をさがす。共通の角は $\\angle\\mathrm{DAC}$。',
+    { level: '標準', q: '正三角形 $\\mathrm{ABC}$ の辺 $\\mathrm{BC}$ 上に、${\\mathrm{BD}=3\\,\\mathrm{cm}}$、${\\mathrm{DC}=5\\,\\mathrm{cm}}$ となる点 $\\mathrm{D}$ をとる。$\\mathrm{AD}$ を1辺とする正三角形 $\\mathrm{ADE}$ を、直線 $\\mathrm{AD}$ について $\\mathrm{C}$ と同じ側にかく。線分 $\\mathrm{CE}$ の長さと $\\angle\\mathrm{DCE}$ の大きさを求めなさい。', hint: '$\\mathrm{CE}$ を辺にもつ三角形と合同な三角形をさがす。共通の角は $\\angle\\mathrm{DAC}$。',
       a: '<p>$\\mathrm{AB=AC}$、$\\mathrm{AD=AE}$、$\\angle\\mathrm{BAD}=60^\\circ-\\angle\\mathrm{DAC}=\\angle\\mathrm{CAE}$</p><p>2組の辺とその間の角がそれぞれ等しいから $\\triangle\\mathrm{ABD}\\equiv\\triangle\\mathrm{ACE}$</p><p>$\\mathrm{CE=BD}=3\\,\\mathrm{cm}$<br>$\\angle\\mathrm{ACE}=\\angle\\mathrm{ABD}=60^\\circ$ だから $\\angle\\mathrm{DCE}=60^\\circ+60^\\circ=120^\\circ$</p>' },
     { level: '標準', q: '正方形 $\\mathrm{ABCD}$ の辺 $\\mathrm{BC}$、$\\mathrm{CD}$ 上に、$\\mathrm{BE=CF}$ となる点 $\\mathrm{E}$、$\\mathrm{F}$ をとる。$\\mathrm{AE=BF}$ となることを証明しなさい。', hint: '$\\mathrm{AE}$ と $\\mathrm{BF}$ を、それぞれ辺にもつ三角形は。',
       a: '<p>$\\triangle\\mathrm{ABE}$ と $\\triangle\\mathrm{BCF}$ で<br>正方形の辺だから $\\mathrm{AB=BC}$<br>仮定から $\\mathrm{BE=CF}$<br>正方形の角だから $\\angle\\mathrm{ABE}=\\angle\\mathrm{BCF}=90^\\circ$</p><p>2組の辺とその間の角がそれぞれ等しいから $\\triangle\\mathrm{ABE}\\equiv\\triangle\\mathrm{BCF}$</p><p>対応する辺だから $\\mathrm{AE=BF}$</p>' },

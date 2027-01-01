@@ -100,8 +100,8 @@ const draw = (g, s) => {
     if (dots > .05 && s.st <= 3) { const c = M.run(k, s.e, i).c; let o = ''; for (let j = 1; j <= Math.min(q, 10); j++) o += `<circle cx="${R(g.X(j))}" cy="${R(g.Y(c[j] / j))}" r="${R(3.9 * g.u)}" fill="${COL[i]}"/>`; g.b.push(`<g opacity="${R(dots)}">${o}</g>`); } }
   if (pOn) { const u = P(st, 5, 0, .7), a = [0, T.p], b = [X * u, T.p]; g.seg(a, b, { color: CP, w: 2.8, dash: true, op }); }
   spread(g, s, tips, (c, j) => c / j, N > 4 ? 1 : P(st, 4, .85, 1), r).forEach(([i, x, y]) => mark(g, i, x, y, r, op));
-  // いちばん大きい班と小さい班の差：右はしのたての線の長さ
-  if (N > 2 && N < 6 || N === 2 && P(st, 2, .93, 1) > .5) { const a = tips.map(t => t[1][1]), hi = g.Y(Math.max(...a)), lo = g.Y(Math.min(...a)), x = g.X(X) + 1.05 * f, c = .28 * f; g.b.push(`<path d="M${R(x)} ${R(hi)}V${R(lo)}M${R(x - c)} ${R(hi)}h${R(2 * c)}M${R(x - c)} ${R(lo)}h${R(2 * c)}" stroke="${INK}" stroke-width="${R(2.2 * g.u)}" fill="none"/>`); px(g, x + .45 * f, (hi + lo) / 2, '差', { anchor: 'l', size: .95, bold: true }); }
+  // いちばん大きい班と小さい班の差：右はしのたての線の長さ。短いときは、はしの横線をつけない（字のように見えるため）
+  if (N > 2 && N < 6 || N === 2 && P(st, 2, .93, 1) > .5) { const a = tips.map(t => t[1][1]), hi = g.Y(Math.max(...a)), lo = g.Y(Math.min(...a)), x = g.X(X) + 1.05 * f, c = .28 * f, big = lo - hi > 1.3 * f; g.b.push(`<path d="M${R(x)} ${R(hi)}V${R(lo)}${big ? `M${R(x - c)} ${R(hi)}h${R(2 * c)}M${R(x - c)} ${R(lo)}h${R(2 * c)}` : ''}" stroke="${INK}" stroke-width="${R((big ? 2.2 : 3.2) * g.u)}" fill="none"/>`); px(g, x + .45 * f, (hi + lo) / 2, '差', { anchor: 'l', size: .95, bold: true }); }
 };
 
 MA.define({
@@ -117,9 +117,9 @@ MA.define({
         s.k === 'cap' ? '表と裏は形がちがう。出やすさも、同じとはかぎらない。' : '$1$ の目は、どのくらい出やすいか。',
         `$1$ 班が $10$ 回投げた。$1$ 回ごとに、相対度数 $\\dfrac{\\text{${it.replace(/\$/g, '')}の回数}}{\\text{投げた回数}}$ の点をとる。`,
         '$2$ 班と $3$ 班も $10$ 回投げた。同じものを投げたのに、相対度数は班によって大きくちがう。',
-        'どの班も $100$ 回まで続けた。班どうしの差は、$10$ 回のときより小さい。',
+        'どの班も $100$ 回まで続けた。班の差は、$10$ 回のときより小さい。',
         '$1000$ 回まで続けると、どの班の相対度数も、ほとんど同じ値になる。',
-        `回数をふやすと近づいていく値を、${it}が出る<b>確率</b>とみる。およそ $${pv(s)}$。`,
+        `回数をふやすと近づく値を、${it}が出る<b>確率</b>とみる。およそ $${pv(s)}$。`,
         `$x$ 回投げると、${it}はおよそ $${pv(s)}x$ 回。$2000$ 回なら<br>$2000\\times${pv(s)}=${ans(s)}$（回）くらい。`]; } },
     { key: 'n', label: '投げた回数', name: '投げた回数', min: 0, max: NS.length - 1, step: 1, init: NS.length - 1, marks: NS.map((v, i) => [i, String(v)]), show: v => `${NS[v]}\\text{ 回}`, when: s => s.st >= 4 && s.st <= 5 },
     { key: 'e', label: '実験のやり直し', name: '実験の番号', min: 1, max: M.EX, step: 1, init: 1, marks: [1, 2, 3, 4, 5, 6], show: v => `${v}\\text{ 回目}`, when: s => s.st >= 2 }
