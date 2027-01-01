@@ -16,7 +16,7 @@ test('切り口①：立体を軸をふくむ平面で切った所の面積（�
 });
 test('切り口②：軸に垂直な平面で切った所の面積（ます目を数える）と、表に出る値が一致', () => {
   for (const k of K) for (const x of [1, 2, 3, 4, 5]) { let n = 0; const h = .02; for (let u = -3.99; u < 4; u += h) for (let w = -3.99; w < 4; w += h) if (solid(k, full, [u, w, 6 - x + 1e-9])) n++; const [R, r] = m.radius(k, x); near(n * h * h, PI * (R * R - r * r), .15, `${k} ${x}`);
-    const rows = t.table({ ...MA.initState(t), f: k, x, st: 7 }).rows, c = rows[2][1]; if (typeof c === 'string') { assert.equal(k, 'semi'); assert.notEqual(x, 3); assert.ok(R < 3 - .1); } else near(parseFloat(c.value.match(/^\$([\d.]*)\\pi/)[1] || '1'), R * R - r * r, 1e-9, `${k} ${x}`); }
+    const rows = t.table({ ...MA.initState(t), f: k, x, st: 7 }).rows, c = rows[3][1]; assert.equal(rows.length, 4); if (typeof c === 'string') { assert.equal(k, 'semi'); assert.notEqual(x, 3); assert.ok(R < 3 - .1); } else near(parseFloat(c.value.match(/^\$([\d.]*)\\pi/)[1] || '1'), R * R - r * r, 1e-9, `${k} ${x}`); }
   assert.equal(m.radius('tri', 4)[0], 2);
 });
 /** 別の方法：見る人のほうへ進みながら中かどうかを調べ、いちばん手前の点を見つけて、どの面かを決める */

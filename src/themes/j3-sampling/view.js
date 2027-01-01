@@ -168,8 +168,8 @@ MA.define({
   id: 'j3-sampling', subject: 'J3', unit: '標本調査',
   title: '標本調査と母集団の推定',
   lead: '箱から玉を無作為に取り出すことを50回くり返し、黒玉の割合をボールにして積む。標本が大きいほど、母集団の割合の近くに集まる。同じ考え方で、池の魚の数を推定する。',
-  problem: s => s.m === 'size' ? `白玉 $${M.ALL - M.BLACK}$ 個と黒玉 $${M.BLACK}$ 個の箱から $n$ 個を無作為に取り出し、黒玉の割合を調べてもどす。これを $${TIMES}$ 回くり返すとき、割合の散らばり方は $n$ によってどう変わるか。`
-    : `池の魚を $${M.MARK}$ 匹つかまえ、印をつけてもどした。数日後、$${M.CATCH}$ 匹を無作為につかまえると、印のついた魚が $${s.k}$ 匹いた。池の魚の数 $x$ を推定しなさい。`,
+  problem: s => s.m === 'size' ? `白玉 $${M.ALL - M.BLACK}$ 個と黒玉 $${M.BLACK}$ 個の箱から無作為に $n$ 個を取り出し、もどす。$${TIMES}$ 回行うと、黒玉の割合の散らばりは $n$ でどう変わるか。`
+    : `池の魚 $${M.MARK}$ 匹に印をつけてもどした。数日後、無作為につかまえた $${M.CATCH}$ 匹のうち $${s.k}$ 匹に印があった。池の魚の数 $x$ を推定しなさい。`,
   vary: s => s.m === 'size' ? '$n$（標本の大きさ）を $10,\\ 40,\\ 100$ と、実験のやり直し' : '標本の中の、印のついた魚の数を $4,\\ 6,\\ 8$ 匹',
   params: [
     { key: 'm', type: 'choice', pick: true, label: '問い', init: 'size', options: [['size', '標本の大きさ'], ['fish', '全体の数を推定']] },
@@ -189,8 +189,8 @@ MA.define({
   },
   table: (s, on) => {
     if (s.m !== 'size' || s.st < 5) return null; const D = NS.map(n => M.draws(n, s.e)), six = s.st >= 6;
-    return { title: `$${TIMES}$ 回の結果`, head: ['$n$', '割合の範囲', ...(six ? [`$${num(M.LO)}$ 以上 $${num(M.HI)}$ 未満`] : [])],
-      rows: NS.map((n, i) => [`$${n}$`, { calc: 'r' + n, label: `$${num(D[i].max, 3)}-${num(D[i].min, 3)}$`, value: `$${num(D[i].max - D[i].min, 3)}$` }, ...(six ? [{ calc: 'c' + n, label: '回数', ask: 'を数える', value: `$${D[i].near}$ 回` }] : [])]),
+    return { title: `$${TIMES}$ 回の結果`, head: ['$n$', '割合の範囲', ...(six ? [`$${num(M.LO)}$ 以上<br>$${num(M.HI)}$ 未満`] : [])],
+      rows: NS.map((n, i) => [`$${n}$`, six ? `$${num(D[i].max - D[i].min, 3)}$` : { calc: 'r' + n, label: `$${num(D[i].max, 3)}-${num(D[i].min, 3)}$`, value: `$${num(D[i].max - D[i].min, 3)}$` }, ...(six ? [{ calc: 'c' + n, label: '回数', ask: 'を数える', value: `$${D[i].near}$ 回` }] : [])]),
       note: NS.every(n => on((six ? 'c' : 'r') + n)) ? `標本が大きいほど、割合は $${num(M.P)}$ の近くに集まる。` : '' };
   },
   points: [

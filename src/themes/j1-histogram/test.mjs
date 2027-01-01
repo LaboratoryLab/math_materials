@@ -34,10 +34,10 @@ test('問題2：度数ではB校がどこでも上、人数をそろえるとA�
 });
 test('t 分未満の割合：1人ずつ並べて数えた値と、表・帯の長さ・説明が一致。60分より前はいつもA校が大きい', () => {
   const list = f => f.flatMap((n, i) => Array(n).fill(i * 10 + 5)), la = list(A), lb = list(B), val = c => +/\$([\d.]+)\$/.exec(c.value)[1];
-  for (const T of [10, 20, 30, 40, 50, 60]) { const a = la.filter(v => v < T).length / 50, b = lb.filter(v => v < T).length / 200, s = S({ m: 'two', st: 4, t: T }), R = t.table(s, () => true).rows[1];
-    near(val(R[1]), a, 1e-9, 'A'); near(val(R[2]), b, 1e-9, 'B'); const c = MA.stepsOf(SP, s)[4]; if (T < 60) { assert.ok(a > b); assert.match(c, /A校のほうが長い/); } else { assert.equal(a, b); assert.match(c, /どちらも全体/); }
+  for (const T of [10, 20, 30, 40, 50, 60]) { const a = la.filter(v => v < T).length / 50, b = lb.filter(v => v < T).length / 200, s = S({ m: 'two', st: 4, t: T }), R = t.table(s, () => true).rows.map(r => r[1]);
+    assert.equal(R.length, 2); near(val(R[0]), a, 1e-9, 'A'); near(val(R[1]), b, 1e-9, 'B'); const c = MA.stepsOf(SP, s)[4]; if (T < 60) { assert.ok(a > b); assert.match(c, /A校のほうが長い/); } else { assert.equal(a, b); assert.match(c, /どちらも全体/); }
     const g = MA.render(t, 1, s, 366, 359, 15), svg = g.svg(), W = [...svg.matchAll(/<path d="M([\d.-]+) [\d.-]+L([\d.-]+) [^"]*Z" fill="[^"]*" fill-opacity="0.42" stroke="none"/g)].map(q => q[2] - q[1]).slice(-2), L = (g.x1 - g.x0) * g.kx; near(W[0] / L, a, .002, '帯A'); near(W[1] / L, b, .002, '帯B'); }
-  const r = t.table(S({ m: 'two', st: 3 }), () => true).rows; assert.equal(r.length, 1); assert.equal(r[0][1].value, '$0.32$'); assert.equal(r[0][2].value, '$0.17$');
+  const r = t.table(S({ m: 'two', st: 3 }), () => true).rows; assert.equal(r.length, 2); assert.equal(r[0][1].value, '$0.32$'); assert.equal(r[1][1].value, '$0.17$');
 });
 test('折れ線：点は長方形の上の辺の真ん中。両端は度数0', () => {
   for (const [f, k] of [[A, 1], [A, 4], [B, 1]]) { const p = J(m.line(f, k)); assert.deepEqual(p[0], [-5, 0]); assert.deepEqual(p.at(-1), [65, 0]); p.slice(1, -1).forEach((q, i) => assert.deepEqual(q, [(i * 10 + (i + 1) * 10) / 2, f[i] * k])); }

@@ -50,7 +50,8 @@ function draw(g, s) {
   const E2 = ['AB', ...S.edges].map(x => { const [a, b] = M.ends(k, x).map(P); return { n: x, a: [g.X(a[0]), g.Y(a[1])], b: [g.X(b[0]), g.Y(b[1])] }; });
   for (const n in V) { const ds = ['AB', ...S.edges].filter(x => x.includes(n)).map(x => dir(V[n], V[x.replace(n, '')])), u = P(V[n]); if (n === 'A' || n === 'B') ds.push(lineA, neg(lineA)); if (e.includes(n) && st < 5) ds.push(lineE, neg(lineE));
     const far = E2.filter(x => !x.n.includes(n)), R = 1.02 * fs, cost = v => far.reduce((t, { a, b }) => { const x = g.X(u[0]) + v[0] * R - a[0], y = g.Y(u[1]) - v[1] * R - a[1], X = b[0] - a[0], Y = b[1] - a[1], k = MA.clamp((x * X + y * Y) / (X * X + Y * Y || 1), 0, 1), h = Math.hypot(x - k * X, y - k * Y) / fs; return t + 2 * Math.max(0, .62 - h); }, 0);
-    const d = gap(ds, [u[0] / 3, V[n][2] ? -1 : 1], cost); g.text(u[0], u[1], n, { fixed: true, anchor: 'm', dx: d[0] * 1.02 * fs, dy: -d[1] * 1.02 * fs, color: '#1e293b', bold: true }); }
+    const inner = k === 'trap' && n === 'G' && u[0] < P(V.F)[0] - .02; // 台形の G が F のおくに入る向きでは、GF と EF の間がせまいので、面の内側（GC と GH の間）に置く
+    const d = gap(ds, inner ? [-1, 1] : [u[0] / 3, V[n][2] ? -1 : 1], cost); g.text(u[0], u[1], n, { fixed: true, anchor: 'm', dx: d[0] * 1.02 * fs, dy: -d[1] * 1.02 * fs, color: '#1e293b', bold: true }); }
 }
 const SHAPE = { box: '直方体 $\\mathrm{ABCD\\text{-}EFGH}$', tri: '三角柱 $\\mathrm{ABC\\text{-}DEF}$', trap: '底面が台形の四角柱 $\\mathrm{ABCD\\text{-}EFGH}$（${\\mathrm{AD}\\,/\\!/\\,\\mathrm{BC}}$）' };
 const STEPS = s => {
@@ -67,7 +68,7 @@ const STEPS = s => {
   ]; };
 /** 位置関係の分け方。いまの相手にあたる所に色をつける */
 const kindTable = s => { const r = M.rel(s.k, key(s)).kind, f = d => d === r ? `<span style="background:${KC[d]};color:#fff;border-radius:.3rem;padding:.05rem .5rem">${KN[d]}</span>` : `<span style="color:#94a3b8">${KN[d]}</span>`; return { head: [`$${rm('AB')}$ と $${rm(key(s))}$`, '交わる', '交わらない'], rows: [['同じ平面の上にある', f('meet'), f('par')], ['同じ平面の上にない', '', f('skew')]] }; };
-const listTable = s => { const c = M.count(s.k), n = M.SOL[s.k].edges.length, row = d => [`<span style="color:${KC[d]}">${KN[d]}</span>`, c[d].map(N).join(' ')]; return { rows: [[...row('par'), `${c.par.length}本`], [...row('meet'), `${c.meet.length}本`], ...(s.st < 6 ? [] : [[...row('skew'), `${c.skew.length}本`]])], ...(s.st < 6 ? {} : { note: `${N('AB')} のほかの辺は $${n}$ 本。$${n}-${c.par.length}-${c.meet.length}=${c.skew.length}$` }) }; };
+const listTable = s => { const c = M.count(s.k), n = M.SOL[s.k].edges.length, row = d => [`<span style="color:${KC[d]}">${KN[d]}</span>`, c[d].map(N).join('、')]; return { rows: [[...row('par'), `${c.par.length}本`], [...row('meet'), `${c.meet.length}本`], ...(s.st < 6 ? [] : [[...row('skew'), `${c.skew.length}本`]])], ...(s.st < 6 ? {} : { note: `${N('AB')} のほかの辺は $${n}$ 本。$${n}-${c.par.length}-${c.meet.length}=${c.skew.length}$` }) }; };
 const pick = (key, k, init, marks, when) => ({ key, label: '相手の辺', name: '相手の辺', min: 1, max: M.SOL[k].edges.length, step: 1, init, marks, show: v => rm(M.SOL[k].edges[v - 1]), when: s => s.st < 5 && when(s) });
 MA.define({
   id: 'j1-skew-lines', subject: 'J1', unit: '空間図形',

@@ -77,7 +77,7 @@ function draw(g, s) {
   if (H) g.pt(...H.c, { color: INK, r: 4.5 });
 }
 
-const CM = '\\,\\mathrm{cm}';
+const CM = '\\,\\mathrm{cm}', cm = v => num(v) + CM;
 const ng = m => m.meet === 0 ? (m.touch ? '$a$ が P と ℓ の距離と同じときは、弧は ℓ に1点でふれるだけ。2点 A、B が決まらない。' : '$a$ が P と ℓ の距離より短いと、弧は ℓ にとどかない。2点 A、B が決まらない。')
   : m.meet === 2 ? '$r$ が AB の半分のときは、2つの弧は AB の真ん中で1点でふれるだけ。' : '$r$ が AB の半分より短いと、2つの弧はとどかない。';
 const T = {
@@ -113,20 +113,20 @@ MA.define({
   title: '作図のしくみ（二等分線と垂線）',
   lead: 'コンパスで同じ半径の弧をかくと、線対称な四角形ができる。作図でひく直線は、その対称の軸。',
   problem: s => ({ mid: `長さ $6${CM}$ の線分 AB の<b>垂直二等分線</b>を、定規とコンパスで作図しなさい。`, ang: '∠XOY の<b>二等分線</b>を、定規とコンパスで作図しなさい。', perp: `直線 ℓ から $3${CM}$ はなれた点 P を通る、ℓ の<b>垂線</b>を、定規とコンパスで作図しなさい。` })[s.k] + 'また、その方法でよいわけを説明しなさい。',
-  vary: s => s.k === 'mid' ? `$r$（A、B を中心とする弧の半径）を $1.5${CM}$ から $5${CM}$ まで` : `$a$（${s.k === 'ang' ? 'O' : 'P'} を中心とする弧の半径）と、$r$（A、B を中心とする弧の半径）`,
+  vary: s => s.k === 'mid' ? '$r$（A、B からかく弧の半径）' : `$a$（${s.k === 'ang' ? 'O' : 'P'} からかく弧の半径）、$r$（A、B からかく弧の半径）`,
   params: [
     { key: 'k', type: 'choice', pick: true, label: '作図', init: 'mid', options: [['mid', '垂直二等分線'], ['ang', '角の二等分線'], ['perp', '点を通る垂線']], onset: () => ({ r: 4, a: 4, q: 3.5 }) },
     { key: 'st', type: 'step', init: 0, ms: (n, s) => ({ 1: 2600, 2: s.k === 'mid' ? 3800 : 6200, 3: 2200, 4: 3000, 5: 3600, 6: 2600, 7: 1600 })[n], steps,
       enter: (n, s) => { const o = {}; if (s.k === 'perp' && n >= 2 && s.a <= M.FAR) o.a = 4; if (n >= 3 && !M.make({ ...s, ...o }).ok) Object.assign(o, s.k === 'mid' ? { r: 4 } : { a: 4, q: 3.5 }); return o; } },
-    { key: 'a', label: '$a$', name: '半径a', min: 2, max: 5, step: .5, init: 4, marks: [2, 3, 4, 5], when: s => s.k !== 'mid' },
-    { key: 'r', label: '$r$', name: '半径r', min: 1.5, max: 5, step: .5, init: 4, marks: [2, [3, '3＝½AB'], 4, 5], when: s => s.k === 'mid' },
-    { key: 'q', label: '$r$', name: '半径r', min: 1.5, max: 4.5, step: .5, init: 3.5, marks: [2, 3, 4], when: s => s.k !== 'mid' }
+    { key: 'a', label: '$a$', name: '半径a', min: 2, max: 5, step: .5, init: 4, marks: [2, 3, 4, 5], show: cm, when: s => s.k !== 'mid' },
+    { key: 'r', label: '$r$', name: '半径r', min: 1.5, max: 5, step: .5, init: 4, marks: [2, [3, 'ABの半分'], 4, 5], show: cm, when: s => s.k === 'mid' },
+    { key: 'q', label: '$r$', name: '半径r', min: 1.5, max: 4.5, step: .5, init: 3.5, marks: [2, 3, 4], show: cm, when: s => s.k !== 'mid' }
   ],
   plots: [{ ratio: 1.08, view: s => ({ ...VIEW[s.k], equal: true, pad: [8, 8, 8, 8] }), draw }],
-  cases: s => { if (s.st < 2) return { groups: [] }; const m = M.make(s), h = '\\dfrac12\\mathrm{AB}', two = '2点で交わる。直線がひける';
+  cases: s => { if (s.st < 2) return { groups: [] }; const m = M.make(s), two = '2点で交わる。直線がひける';
     return { groups: [{ title: '半径と、弧の交わり方', items: s.k === 'perp' ? [
-      { when: '$a\\leqq 3$', then: '弧が ℓ と2点で交わらない', on: m.meet === 0 }, { when: `$a>3,\\ r\\leqq ${h}$`, then: 'A、B からの弧が2点で交わらない', on: m.meet === 1 || m.meet === 2 }, { when: `$a>3,\\ r>${h}$`, then: two, on: m.meet === 3 }] : [
-      { when: `$r<${h}$`, then: 'とどかない', on: m.meet === 1 }, { when: `$r=${h}$`, then: '1点でふれる', on: m.meet === 2 }, { when: `$r>${h}$`, then: two, on: m.meet === 3 }] }] }; },
+      { when: `$a\\leqq 3${CM}$`, then: '弧が ℓ と2点で交わらない', on: m.meet === 0 }, { when: '$r$ が AB の半分以下', then: '2つの弧が2点で交わらない', on: m.meet === 1 || m.meet === 2 }, { when: '$r$ が AB の半分より長い', then: two, on: m.meet === 3 }] : [
+      { when: '$r$ が AB の半分より短い', then: 'とどかない', on: m.meet === 1 }, { when: '$r$ が AB の半分と同じ', then: '1点でふれる', on: m.meet === 2 }, { when: '$r$ が AB の半分より長い', then: two, on: m.meet === 3 }] }] }; },
   points: [
     '作図でひく直線は、同じ半径の弧がつくる<b>線対称な四角形の、対称の軸</b>',
     '垂直二等分線は<b>ひし形</b>の軸。角の二等分線と垂線は<b>たこ形</b>の軸（$a=r$ ならひし形）',

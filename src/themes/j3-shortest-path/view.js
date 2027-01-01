@@ -125,9 +125,9 @@ function handles(s, g) {
 
 /* ---------- 文章 ---------- */
 const m = t => `\\mathrm{${t}}`, pt = t => `$${m(t)}$`, tc = (c, t) => `$\\textcolor{${c}}{${t}}$`;
-const PROBLEM = s => s.k === 'cone' ? `底面の半径が $r$ cm、母線の長さが $12$ cm の円錐がある。底面の周上の点 ${pt('A')} から側面を $1$ 周して ${pt('A')} にもどるひもの、最短の長さを求めなさい。`
-  : `$${m('AB')}=2,\\ ${m('BC')}=6,\\ ${m('BF')}=4$（cm）の直方体 $${m('ABCD')}$-$${m('EFGH')}$ の面に、頂点 ${pt('A')} から辺 ${pt(s.k.toUpperCase())} を通り頂点 ${pt('G')} までひもをかける。最短の長さを求めなさい。`;
-const VARY = s => s.k === 'cone' ? `$${m('OQ')}$（${pt('A')} の反対側の母線 ${pt('OB')} を、ひもが横切る点 ${pt('Q')} の位置）を $4$ cm から $12$ cm まで` : `$${m('BP')}$（辺 ${pt(s.k.toUpperCase())} を、ひもが横切る点 ${pt('P')} の位置）を $0$ cm から $${s.k === 'bc' ? 6 : 4}$ cm まで`;
+const PROBLEM = s => s.k === 'cone' ? `底面の半径 $r$ cm、母線 $12$ cm の円錐で、底面の周上の点 ${pt('A')} から側面を $1$ 周して ${pt('A')} にもどるひもの、最短の長さを求めなさい。`
+  : `$${m('AB')}=2,\\ ${m('BC')}=6,\\ ${m('BF')}=4$（cm）の直方体 $${m('ABCD')}$-$${m('EFGH')}$ の面に、${pt('A')} から辺 ${pt(s.k.toUpperCase())} を通って ${pt('G')} までひもをかける。最短の長さを求めなさい。`;
+const VARY = s => s.k === 'cone' ? `$${m('OQ')}$（ひもが母線 ${pt('OB')} を横切る位置）を $4$ cm から $12$ cm まで` : `$${m('BP')}$（ひもが辺 ${pt(s.k.toUpperCase())} を横切る位置）を $0$ cm から $${s.k === 'bc' ? 6 : 4}$ cm まで`;
 const STEPS = s => {
   const con = s.k === 'cone', on = s.st > AT[s.k].fit - 1 && s.st < AT[s.k].fit || same(con ? M.snap(s.r, s.t) : s[KEY[s.k]], best(s)), P = pt(con ? 'Q' : 'P'), AG = con ? "$\\mathrm{AA'}$" : pt('AG');
   const bar = `ひもをのばして、下にならべる。${P} を動かすと、長さが変わる。`, seg = con ? "$\\mathrm{A}$ と $\\mathrm{A'}$ を線分で結び、下にならべる。2点を結ぶ線のうち、いちばん短いのは<b>線分</b>。" : `展開図の ${pt('A')} と ${pt('G')} を線分で結び、下にならべる。2点を結ぶ線のうち、いちばん短いのは<b>線分</b>。`;
@@ -145,9 +145,9 @@ const STEPS = s => {
   if (!bc) L.push(`上の面も取り出して、辺 ${pt('BC')} につなぐ。最短どうしでも、<b>通る面がちがうと長さがちがう。</b>`); return L;
 };
 const TABLE = (s, on) => { const K = AT[s.k]; if (N(s) < K.calc) return null;
-  if (s.k === 'cone') return { rows: [["中心角 $\\angle\\mathrm{AOA'}$", `$360\\times\\dfrac{${s.r}}{12}=${M.angle(s.r)}$（度）`], [`<span style="color:${GRN}">最短の長さ $\\mathrm{AA'}$</span>`, { calc: 'c', label: { 2: "$\\mathrm{OA}$", 3: '$\\sqrt{12^2+12^2}$', 4: '$2\\times\\left(12\\times\\dfrac{\\sqrt3}{2}\\right)$' }[s.r], value: `$${M.ANS[s.r]}$（cm）` }]] };
-  const row = k => [`<span style="color:${N(s) < 6 ? GRN : ROPE[k]}">辺 ${pt(k.toUpperCase())} を通る最短</span>`, { calc: k, label: k === 'bc' ? '$\\sqrt{(2+4)^2+6^2}$' : '$\\sqrt{4^2+(2+6)^2}$', value: `$\\sqrt{${M.sq[k]}}=${MA.sqrtTex(M.sq[k])}$（cm）` }];
-  return N(s) < 6 ? { rows: [row(s.k)] } : { rows: [row('bf'), row('bc')], note: on('bf') && on('bc') ? '$72<80$ だから、$6\\sqrt2<4\\sqrt5$。辺 $\\mathrm{BC}$ を通る方が短い。' : '' }; };
+  if (s.k === 'cone') return { rows: [['中心角', `$360\\times\\dfrac{${s.r}}{12}=${M.angle(s.r)}$（度）`], [`<span style="color:${GRN}">最短の長さ</span>`, { calc: 'c', label: { 2: "$\\mathrm{OA}$", 3: '$\\sqrt{12^2+12^2}$', 4: '$2\\times\\left(12\\times\\dfrac{\\sqrt3}{2}\\right)$' }[s.r], value: `$${M.ANS[s.r]}$ cm` }]] };
+  const row = k => [`<span style="color:${N(s) < 6 ? GRN : ROPE[k]}">${pt(k.toUpperCase())} を通る</span>`, { calc: k, label: k === 'bc' ? '$\\sqrt{(2+4)^2+6^2}$' : '$\\sqrt{4^2+(2+6)^2}$', value: `$\\sqrt{${M.sq[k]}}=${MA.sqrtTex(M.sq[k])}$` }];
+  return N(s) < 6 ? { title: '最短の長さ（cm）', rows: [row(s.k)] } : { title: '最短の長さ（cm）', rows: [row('bf'), row('bc')], note: on('bf') && on('bc') ? '$72<80$ だから、$6\\sqrt2<4\\sqrt5$。辺 $\\mathrm{BC}$ を通る方が短い。' : '' }; };
 
 MA.define({
   id: 'j3-shortest-path', subject: 'J3', unit: '三平方の定理',

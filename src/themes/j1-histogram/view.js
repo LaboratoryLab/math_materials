@@ -1,6 +1,8 @@
 (() => {
 const { C, num, clamp, prog } = MA, M = MA.math['j1-histogram'];
 const is = m => s => s.m === m, INK = '#22304d', GREY = '#5b6780', BALL = '#5f7397', COL = { 1: C.min, 3: C.sub, A: C.main, B: C.max }, F = { fixed: true };
+/** 数と単位の間で行が折れないように、ひとまとまりにする */
+const nb = t => `<span style="white-space:nowrap">${t}</span>`, rg = (a, b, u = 'm') => nb(`$${a}$〜$${b}$ ${u}`);
 const op = p => MA.round(clamp(p, 0, 1), 3), mix = (a, b, t) => a + (b - a) * t;
 const hx = (c, i) => parseInt(c.slice(i, i + 2), 16), tint = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(mix(hx(a, i), hx(b, i), t)).toString(16).padStart(2, '0')).join('');
 const fsOf = (w, h) => clamp(Math.max(w / 34, w > 420 ? Math.sqrt(w * h) / 30 : 0), 15, 24);
@@ -29,8 +31,8 @@ const drawW = (g, s) => {
   if (!n) { g.seg([0, 0], [0, TOP], { color: C.gold, w: 5 }); g.text(0, TOP, '投げる線', { ...F, anchor: 'l', dx: -1.2 * f, dy: -.8 * f, size: .92, bold: true, color: C.gold }); }
   // ボール：横の位置は記録。積む高さだけが変わる
   const vis = 1 - solo; if (vis > 0) {
-    const r = Math.min(.5 * g.ky, .96 * g.kx) - .7 * g.u, S = w => w && M.stack(w), a = S(from), b = S(to), N = M.DATA.length, lo = n === 1 ? .22 : n === 3 ? .36 : .2, paint = n === 5 ? P(.05, .5) : 0;
-    const X = (d, w) => { const m = r / g.kx, c = w ? Math.floor(d.v / w) : 0; return w ? clamp(d.v + .5, c * w + m, c * w + w - m) : d.v + .5; }, Y = (z, i) => z ? z[i].k + .5 : M.LANE[i];
+    const r = Math.min(.5 * g.ky, .94 * g.kx) - g.u, S = w => w && M.stack(w), a = S(from), b = S(to), N = M.DATA.length, lo = n === 1 ? .22 : n === 3 ? .36 : .2, paint = n === 5 ? P(.05, .5) : 0;
+    const X = (d, w) => { const m = (r + 2.6 * g.u) / g.kx, c = w ? Math.floor(d.v / w) : 0; return w && w < 4 * m ? (c + .5) * w : w ? clamp(d.v + .5, c * w + m, c * w + w - m) : d.v + .5; }, Y = (z, i) => z ? z[i].k + .5 : M.LANE[i];
     M.DATA.forEach((d, i) => { const t = move ? clamp((q - lo - (.84 - lo) * .55 * i / N) / ((.84 - lo) * .45), 0, 1) : 1, x = n ? mix(X(d, from), X(d, to), t) : X(d, 0), y = n ? mix(Y(a, i), Y(b, i), t * t) : Y(null, i), c = paint ? tint(BALL, COL[d.g], paint) : BALL;
       g.top.push(`<circle cx="${MA.round(g.X(x), 1)}" cy="${MA.round(g.Y(y), 1)}" r="${MA.round(r, 1)}" fill="${tint(c, '#ffffff', paint ? .62 : .72)}" stroke="${c}" stroke-width="${MA.round(2.2 * g.u, 1)}" opacity="${op(vis)}"/>`); });
     if (paint > .5) [[1, 15.7], [3, 14.1]].forEach(([k, y]) => { g.pt(1.9, y, { color: COL[k], r: 6 }); g.text(1.9, y, `${k}年生`, { ...F, anchor: 'l', dx: .75 * f, bold: true, color: COL[k] }); });
@@ -41,7 +43,7 @@ const STEPW = s => [
   '40人が投げたボールの落ちた所を、上から見た図。右へ行くほど、記録がよい。',
   '$10$ m ごとに区切り、ボールを下へ積む。ボール1個が1人。区切りちょうどの記録は、右の階級に入れる。',
   '長方形だけにする。山は1つで、$20$ m 以上 $30$ m 未満がいちばん多い。',
-  '階級の幅を $5$ m にすると、ボールが分かれて落ち、山が2つになる。$20$〜$25$ m は少ない所だった。',
+  '階級の幅を $5$ m にすると、ボールが分かれて落ち、山が2つになる。' + rg(20, 25) + ' は少ない所だった。',
   '幅を $2$ m にすると、でこぼこが多くなる。せまくしすぎても、全体の形がつかみにくい。',
   LASTW[s.w]
 ];
@@ -88,7 +90,7 @@ const STEPR = s => [
   'A校と同じようすの学校を4つ集めて、$200$ 人にする。人数がそろうと、A校が上になる所が出てくる。',
   '4つ集めなくても、<br>$\\text{相対度数}=\\dfrac{\\text{度数}}{\\text{度数の合計}}$ にすれば、どちらも全体が $1$ になる。',
   `$t=${s.t}$ のとき。$t$ 分未満の相対度数を足すと、帯の色のついた部分になる。${s.t === 60 ? 'どちらも全体の $1$。' : 'A校のほうが長い。'}`,
-  '山の頂上は、A校が $10$〜$20$ 分、B校が $30$〜$40$ 分。A校のほうが、通学時間が短い傾向にある。'
+  '山の頂上は、A校が ' + rg(10, 20, '分') + '、B校が ' + rg(30, 40, '分') + '。A校のほうが、通学時間が短い傾向にある。'
 ];
 
 /* ---------- 文章 ---------- */
@@ -97,8 +99,8 @@ MA.define({
   id: 'j1-histogram', subject: 'J1', unit: 'データの活用',
   title: 'ヒストグラムと相対度数',
   lead: 'ボールを階級ごとに積んでヒストグラムをつくり、階級の幅で山の数が変わることを見る。人数のちがう2つの学校は、相対度数の折れ線で比べる。',
-  problem: s => s.m === 'width' ? '40人のボール投げの記録を $10$ m ごとに分けると、$20$〜$30$ m の階級がいちばん多い。$15$〜$20$ m の人より $20$〜$25$ m の人のほうが多いといえるか。'
-    : 'A校50人とB校200人の通学時間のヒストグラムである。通学時間が短い傾向にあるのは、どちらの学校か。$t$ 分未満の人の割合で比べなさい。',
+  problem: s => s.m === 'width' ? '40人のボール投げの記録を $10$ m ごとに分けると、' + rg(20, 30) + ' がいちばん多い。' + rg(15, 20) + ' より ' + rg(20, 25) + ' の人のほうが多いといえるか。'
+    : 'A校50人とB校200人の通学時間のヒストグラム。通学時間が短い傾向にあるのはどちらか。$t$ 分未満の人の割合で比べなさい。',
   vary: s => s.m === 'width' ? '階級の幅を $10$ m、$5$ m、$2$ m' : '$t$（通学時間の区切り）を $10$ 分から $60$ 分まで',
   params: [
     { key: 'm', type: 'choice', pick: true, label: '問い', init: 'width', options: [['width', '階級の幅'], ['two', '2つの学校']] },
@@ -112,9 +114,10 @@ MA.define({
   ],
   readout: s => { const n = Math.ceil(s.st - 1e-6), w = WID(s)[n]; if (s.m !== 'width' || !w || s.st < n) return []; const t = M.top(w); return [['階級の幅', `$${w}$ m`, C.gold], ['いちばん多い階級', `$${t.lo}$ m 以上 $${t.hi}$ m 未満`, C.main]]; },
   table: (s, on) => {
-    if (s.m === 'width') return s.st < 3 ? null : { rows: [[15, 20], [20, 25]].map(([a, b]) => [`${cl(a, b)} m`, { calc: 'n' + a, label: '人数', ask: 'を数える', value: `$${M.count(a, b)}$ 人` }]), note: on('n15') && on('n20') ? '$20$〜$25$ m のほうが多いとはいえない。' : '' };
+    if (s.m === 'width') return s.st < 3 ? null : { rows: [[15, 20], [20, 25]].map(([a, b]) => [`${cl(a, b)} m`, { calc: 'n' + a, label: '人数', ask: 'を数える', value: `$${M.count(a, b)}$ 人` }]), note: on('n15') && on('n20') ? rg(20, 25) + ' のほうが多いとはいえない。' : '' };
     if (s.st < 3) return null; const a = M.under(M.A, s.t), b = M.under(M.B, s.t), cell = (k, x, n) => ({ calc: k, label: fr(x, n), value: `$${num(x / n, 2)}$` });
-    return { title: '相対度数', head: ['', 'A校', 'B校'], rows: [[`${cl(10, 20)} 分`, cell('a', M.A[1], M.NA), cell('b', M.B[1], M.NB)], ...(s.st < 4 ? [] : [[`$${s.t}$ 分未満`, cell('ua', a, M.NA), cell('ub', b, M.NB)]])],
+    // 学校ごとに1行。横に2つ並べると、右の欄からはみ出す
+    return { ...(s.st < 4 ? { title: rg(10, 20, '分') + ' の相対度数', rows: [['A校', cell('a', M.A[1], M.NA)], ['B校', cell('b', M.B[1], M.NB)]] } : { title: `$${s.t}$ 分未満の人の割合`, rows: [['A校', cell('ua', a, M.NA)], ['B校', cell('ub', b, M.NB)]] }),
       note: s.st < 4 || !(on('ua') && on('ub')) ? '' : s.t === 60 ? 'どちらも $1$（全体）になる。' : 'A校のほうが、割合が大きい。' };
   },
   points: [

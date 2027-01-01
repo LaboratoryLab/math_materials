@@ -66,8 +66,10 @@ function draw(g, s) {
     const r = d ? 5.5 : 5; g.pt(...a, { r, color: PINK }); if (t1 === 1) { g.pt(...w3, { r, color: PINK }); g.pt(...f3, { r, color: PINK }); }
     if (t2 === 1 && K.face < 1) g.pt(...S.at([0, P3[1], 0]), { r: 4, color: PINK });
     name(a, { cyl: [-1, -.55], ball: [-.5, 1], post: [1, -.5], box: [1, -.5] }[k] || [0, 1], 'P', .95, { color: PINK, bold: true });
-    if (t1 === 1) { name(w3, k === 'ball' ? [1, 0] : [0, 1], 'P', .95, { color: PINK, bold: true });
-      const far = Math.hypot(P3[0], P3[1]) > .1, c0 = far ? S.onFloor([0, 0]) : f3, dr = far ? [f3[0] - c0[0], f3[1] - c0[1]] : (() => { const u = M.spin([0, 1, 0], k === 'pyr' ? th : 0), b = S.onFloor([u[0], u[1]]); return [b[0] - f3[0], b[1] - f3[1]]; })(); name(f3, dr, 'P', .95, { color: PINK, bold: true }); } }
+    if (t1 === 1) { name(w3, k === 'ball' ? [1, 0] : [K.face, 1], 'P', .95, { color: PINK, bold: true });
+      const far = Math.hypot(P3[0], P3[1]) > .1, c0 = far ? S.onFloor([0, 0]) : f3, dr = far ? [f3[0] - c0[0], f3[1] - c0[1]] : (() => { const u = M.spin([0, 1, 0], k === 'pyr' ? th : 0), b = S.onFloor([u[0], u[1]]); return [b[0] - f3[0], b[1] - f3[1]]; })(); 
+      // 投影図になったら、床の下のふちに重ならないように、P のまわりで横へずらす
+      const l = Math.hypot(...dr), v = -dr[1] / l * .95, m = (g.Y(S.edge([deep, 0])[1]) - g.Y(f3[1])) / f - .6, w = lerp(v, Math.min(v, m), K.face), h = Math.sqrt(Math.max(0, .95 ** 2 - w * w)); name(f3, [dr[0] < 0 ? -h : h, -w], 'P', .95, { color: PINK, bold: true }); } }
   // ---- 見る向きと、図の名前 ----
   if (st > 2.9 && st < 4) { const t = 1 - K.floor; if (t > .5) front(k, q, prog(st, 3, .3, .5)); }
   if (K.face === 1) front(k, q, 1);
@@ -88,8 +90,8 @@ MA.define({
   id: 'j1-projection', subject: 'J1', unit: '空間図形',
   title: '投影図',
   lead: '立体を正面から見た図を壁に、真上から見た図を床にうつし、床を倒して1枚の投影図にする。一方の図だけでは区別できない立体が、両方を見ると区別できる。',
-  problem: s => `${LIST[s.g]}の投影図をかきなさい。また、${s.g === 'C' ? '平面図（真上から見た図）' : '立面図（正面から見た図）'}だけで3つを区別できるか。`,
-  vary: s => s.g === 'C' ? '見る立体（段階4から選べる）' : '見る立体（段階4から選べる）。最後の段階では、立体を回す角を $0^\\circ$ から $90^\\circ$ まで',
+  problem: s => `${LIST[s.g]}の投影図をかきなさい。${s.g === 'C' ? '平面図（真上から見た図）' : '立面図（正面から見た図）'}だけで3つを<span style="white-space:nowrap">区別できるか。</span>`,
+  vary: s => s.g === 'C' ? '見る立体（段階4から）' : '見る立体（段階4から）、立体を回す角（最後の段階）',
   params: [
     { key: 'g', type: 'choice', pick: true, label: '立体の組', init: 'A', options: [['A', 'ア'], ['B', 'イ'], ['C', 'ウ']] },
     solids('a', 'A', 'pyr'), solids('b', 'B', 'post'), solids('c', 'C', 'cone'),

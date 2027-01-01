@@ -174,7 +174,7 @@ MA.define({
     { key: 'p', label: '$p$', name: '右へ動かす長さp', min: 4, max: 7, step: 1, init: 6, marks: [4, 5, 6, 7], when: only('shift') },
     { key: 'q', label: '$q$', name: '上へ動かす長さq', min: -2, max: 2, step: 1, init: 2, marks: [-2, -1, 0, 1, 2], when: only('shift') },
     { key: 'a', label: '$a$', name: '回す角a', min: 60, max: 180, step: 15, init: 120, marks: [60, 90, 120, [180, '180']], show: v => `${v}^\\circ`, when: only('turn') },
-    { key: 't', label: '$\\ell$ の傾き', name: '直線の傾き', min: M.CT, max: 20, step: 5, init: 10, marks: [[M.CT, 'Cを通る'], [0, 'たて'], 20], show: v => v ? `\\text{${v < 0 ? '左' : '右'}へ}\\ ${Math.abs(v)}^\\circ` : '0^\\circ', when: only('flip') },
+    { key: 't', label: '$\\ell$ の傾き', name: '直線の傾き', min: M.CT, max: 20, step: 5, init: 10, marks: [[M.CT, 'C'], [0, 'たて'], 20], show: v => v ? `\\text{${v < 0 ? '左' : '右'}へ}\\ ${Math.abs(v)}^\\circ` : '0^\\circ', when: only('flip') },
     { key: 'fig', type: 'choice', label: '図', init: 'a', options: [['a', 'ア'], ['i', 'イ'], ['u', 'ウ'], ['e', 'エ']], when: only('which') }
   ],
   plots: [{ ratio: .86, view, draw, handles: s => { const n = MA.stepsOf({ steps: STEPS[s.mv] }, s).length - 1, q = M.make(s); if (s.st < n) return []; const A = M.go(q, q.T[0]);

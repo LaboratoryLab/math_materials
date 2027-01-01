@@ -75,8 +75,8 @@ MA.define({
   ],
   plots: [{ ratio: 1.2, view, draw }],
   table: s => s.st < 5 ? null : { rows: [
-    [`<span style="color:${RED}">弧の長さ（底面の円周）</span>`, `$2\\pi\\times${num(s.r)}=${pi(2 * s.r)}$（cm）`],
-    [`<span style="color:${GRN}">半径 $6$ cm の円の円周</span>`, '$2\\pi\\times6=12\\pi$（cm）'],
+    [`<span style="color:${RED}">弧＝底面の円周</span>`, `$2\\pi\\times${num(s.r)}=${pi(2 * s.r)}$（cm）`],
+    [`<span style="color:${GRN}">半径 $6$ cm の円周</span>`, '$2\\pi\\times6=12\\pi$（cm）'],
     [`<span style="color:${VIO}">中心角</span>`, { calc: 'a', label: `$360\\times\\dfrac{${num(s.r)}}{6}$`, value: `$${num(M.angle(s.r))}$（度）` }]] },
   points: [
     '側面の展開図はおうぎ形。半径は<b>母線</b>、弧の長さは<b>底面の円周</b>に等しい。',

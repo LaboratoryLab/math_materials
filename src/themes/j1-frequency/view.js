@@ -60,6 +60,11 @@ const curve = (g, s, i, to, val, o) => {
   if (to > n + 1e-6 && n < M.MAX) { const q = [n + 1, val(c[n + 1], n + 1)], u = to - n; e = [n + u, e[1] + (q[1] - e[1]) * u]; ps.push(e); }
   if (ps.length > 1) g._path(ps, `fill="none" ${g._st({ color: COL[i], w: 2.8, ...o })}`, false, false); return e;
 };
+/** 班の印を置く所。折れ線の右はしで印が重なるときは、それぞれの折れ線の上を少しずつ左へもどして、全部見えるようにする（u: もどし具合 0〜1） */
+const spread = (g, s, tips, val, u, r) => {
+  const y = tips.map(([, e]) => g.Y(e[1])).sort((a, b) => a - b), near = tips.length === G && y.some((v, i) => i && v - y[i - 1] < 1.4 * r);
+  return tips.map(([i, e]) => { const d = near ? u * (G - 1 - i) * 2.7 * r / g.kx : 0, n = clamp(e[0] - d, 1, M.MAX), a = Math.floor(n), c = M.run(s.k, s.e, i).c, at = j => val(c[j], j); return d > 0 ? [i, g.X(n), g.Y(a < M.MAX ? at(a) + (at(a + 1) - at(a)) * (n - a) : at(a))] : [i, g.X(e[0]), g.Y(e[1])]; });
+};
 const axes = (g, s, yt, xt, name) => {
   const f = g.fs, x0 = g.X(0), y0 = g.Y(0), x1 = g.w - .35 * f, y1 = 1.75 * f, q = 6.5 * g.u, l = `stroke="${INK}" stroke-width="${R(1.7 * g.u)}"`;
   yt.forEach(([v, , c]) => v > 0 && !c && g.b.push(`<path d="M${R(x0)} ${R(g.Y(v))}H${R(x1)}" stroke="#e2e8f0" stroke-width="1.2"/>`));
@@ -79,7 +84,7 @@ const draw = (g, s) => {
     if (end) g.seg([0, A], [M.FAR, A], { color: CP, w: 2, dash: true }).seg([M.FAR, 0], [M.FAR, A], { color: CP, w: 2, dash: true });
     const e = [0, 1, 2].map(i => curve(g, s, i, 1 + (n - 1) * u, c => c, {}));
     if (v > 0) g.seg([0, 0], [M.FAR * v, A * v], { color: CP, w: 3, dash: true });
-    e.forEach((p, i) => p && mark(g, i, g.X(p[0]), g.Y(p[1]), r));
+    spread(g, s, e.map((p, i) => p && [i, p]).filter(Boolean), c => c, v, r).forEach(([i, x, y]) => mark(g, i, x, y, r));
     if (end) { g.pt(M.FAR, A, { color: CP, r: 7.5 }); px(g, g.X(1420) - .35 * f, g.Y(A * .71) - .45 * f, `y=${num(T.p)}x`, { anchor: 'r', bold: true, color: CP, size: 1.1 }); }
     return;
   }
@@ -94,7 +99,7 @@ const draw = (g, s) => {
   for (let i = 0; i < G; i++) { const q = N <= 2 ? seen(i) - (seen(i) < 10 ? .5 : 0) : m, e = curve(g, s, i, q, (c, j) => c / j, { op }); if (!e) continue; tips.push([i, e]);
     if (dots > .05 && s.st <= 3) { const c = M.run(k, s.e, i).c; let o = ''; for (let j = 1; j <= Math.min(q, 10); j++) o += `<circle cx="${R(g.X(j))}" cy="${R(g.Y(c[j] / j))}" r="${R(3.9 * g.u)}" fill="${COL[i]}"/>`; g.b.push(`<g opacity="${R(dots)}">${o}</g>`); } }
   if (pOn) { const u = P(st, 5, 0, .7), a = [0, T.p], b = [X * u, T.p]; g.seg(a, b, { color: CP, w: 2.8, dash: true, op }); }
-  tips.forEach(([i, e]) => mark(g, i, g.X(e[0]), g.Y(e[1]), r, op));
+  spread(g, s, tips, (c, j) => c / j, N > 4 ? 1 : P(st, 4, .85, 1), r).forEach(([i, x, y]) => mark(g, i, x, y, r, op));
   // いちばん大きい班と小さい班の差：右はしのたての線の長さ
   if (N > 2 && N < 6 || N === 2 && P(st, 2, .93, 1) > .5) { const a = tips.map(t => t[1][1]), hi = g.Y(Math.max(...a)), lo = g.Y(Math.min(...a)), x = g.X(X) + 1.05 * f, c = .28 * f; g.b.push(`<path d="M${R(x)} ${R(hi)}V${R(lo)}M${R(x - c)} ${R(hi)}h${R(2 * c)}M${R(x - c)} ${R(lo)}h${R(2 * c)}" stroke="${INK}" stroke-width="${R(2.2 * g.u)}" fill="none"/>`); px(g, x + .45 * f, (hi + lo) / 2, '差', { anchor: 'l', size: .95, bold: true }); }
 };
@@ -103,8 +108,8 @@ MA.define({
   id: 'j1-frequency', subject: 'J1', unit: 'データの活用',
   title: '相対度数と起こりやすさ',
   lead: '投げる回数が少ないと、相対度数は班によってちがう。回数をふやすと、どの班も同じくらいの値に近づく。',
-  problem: s => s.k === 'cap' ? '$3$ つの班で、同じびんのふたを投げた。表が出る確率はおよそいくつか。また、$2000$ 回投げると、表はおよそ何回出ると考えられるか。' : '$3$ つの班で、同じさいころを投げた。$1$ の目が出る確率はおよそいくつか。また、$2000$ 回投げると、$1$ の目はおよそ何回出ると考えられるか。',
-  vary: '1つの班が投げた回数（$10$ 回から $1000$ 回まで）、実験のやり直し',
+  problem: s => s.k === 'cap' ? '$3$ つの班で、同じびんのふたを投げた。表が出る確率はおよそいくつか。$2000$ 回投げると、表はおよそ何回出ると考えられるか。' : '$3$ つの班で、同じさいころを投げた。$1$ の目が出る確率はおよそいくつか。$2000$ 回投げると、$1$ の目はおよそ何回出ると考えられるか。',
+  vary: s => s.st >= 4 && s.st <= 5 ? '1つの班が投げた回数（$10$ 回から $1000$ 回まで）、実験のやり直し' : s.st >= 2 ? '実験のやり直し（同じ回数を、はじめから投げなおす）' : '実験のやり直し（段階3から）、投げた回数（段階5と6）',
   params: [
     { key: 'k', type: 'choice', pick: true, label: '投げるもの', init: 'cap', options: [['cap', 'びんのふた'], ['die', 'さいころ']] },
     { key: 'st', type: 'step', init: 0, ms: n => [0, 4200, 3600, 3400, 3800, 1500, 3600][n], enter: n => n === 4 || n === 6 ? { n: NS.length - 1 } : {},

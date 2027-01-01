@@ -112,13 +112,14 @@ const STEPL = s => [
 
 /* ---------- 文章 ---------- */
 const fr = (n, d) => { const q = M.gcd(n, d), a = `\\dfrac{${n}}{${d}}`; return n === d ? `$${a}=1$` : q > 1 ? `$${a}=\\dfrac{${n / q}}{${d / q}}$` : `$${a}$`; };
-const row = (t, k, n, d) => [t, { calc: 'n' + k, label: 'ますの数', ask: 'を数える', value: `$${n}$` }, { calc: 'p' + k, label: '確率', value: fr(n, d) }];
+/** 1つのことがらを1列にして、上にますの数、下に確率。2列目は、まだのときは空けておく */
+const cols = (list, d, two) => { const L = two ? list : list.slice(0, 1), fill = a => two ? a : [...a, '']; return { head: fill(L.map(([t]) => t)), rows: [fill(L.map(([, k, n]) => ({ calc: 'n' + k, label: 'ますの数', ask: 'を数える', value: `$${n}$` }))), fill(L.map(([, k, n]) => ({ calc: 'p' + k, label: '確率', value: fr(n, d) })))] }; };
 MA.define({
   id: 'j2-dice', subject: 'J2', unit: '確率',
   title: '表を使う確率（さいころとくじ）',
   lead: '2つのさいころの36通りの表を、和ごとに集めて積むと山になる。くじ引きの表では、先に引いても後に引いても当たる確率は同じになる。',
   problem: s => s.m === 'dice' ? '2つのさいころ A、B を同時に投げる。出る目の数の和が $k$ になる確率と、$k$ 以下になる確率を、それぞれ求めなさい。'
-    : '5本のうち $w$ 本が当たりのくじがある。Aが先に1本引き、もどさないで、Bが1本引く。AとBでは、どちらのほうが当たりやすいか。',
+    : '5本のうち $w$ 本が当たりのくじがある。Aが先に1本引き、もどさずにBが1本引く。AとBでは、どちらが当たりやすいか。',
   vary: s => s.m === 'dice' ? '$k$（目の数の和）を $2$ から $12$ まで' : '$w$（当たりの本数）を $1$ 本から $4$ 本まで',
   params: [
     { key: 'm', type: 'choice', pick: true, label: '問い', init: 'dice', options: [['dice', '2つのさいころ'], ['lot', 'くじの順番']] },
@@ -128,8 +129,8 @@ MA.define({
   ],
   plots: [{ ratio: .9, view, draw: (g, s) => (s.m === 'dice' ? drawD : drawL)(g, s) }],
   table: (s, on) => {
-    if (s.m === 'dice') return s.st < 5 ? null : { rows: [row(`和が $${s.k}$`, 'e', M.eq(s.k), M.ALL), ...(s.st < 6 ? [] : [row(`和が $${s.k}$ 以下`, 'l', M.le(s.k), M.ALL)])] };
-    return s.st < 3 ? null : { rows: [row('Aが当たる', 'a', M.winA(s.w), M.NL), ...(s.st < 4 ? [] : [row('Bが当たる', 'b', M.winB(s.w), M.NL)])], note: s.st >= 4 && on('pa') && on('pb') ? 'AもBも、当たりやすさは同じ。' : '' };
+    if (s.m === 'dice') return s.st < 5 ? null : cols([[`和が $${s.k}$`, 'e', M.eq(s.k)], [`和が $${s.k}$ 以下`, 'l', M.le(s.k)]], M.ALL, s.st >= 6);
+    return s.st < 3 ? null : { ...cols([['Aが当たる', 'a', M.winA(s.w)], ['Bが当たる', 'b', M.winB(s.w)]], M.NL, s.st >= 4), note: s.st >= 4 && on('pa') && on('pb') ? 'AもBも、当たりやすさは同じ。' : '' };
   },
   points: [
     'さいころ2つの目の出方は $36$ 通り。表の1ますを、同じ起こりやすさの1通りとして数える。',

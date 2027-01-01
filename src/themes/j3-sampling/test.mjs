@@ -41,7 +41,7 @@ test('図の玉の数：動きの途中も、黒200個・白300個（箱と標�
   for (const n of SIZES) for (const st of [0, .3, .7, 1, 1.15, 2, 2.05, 2.1, 2.6, 3, 3.5, 4]) { const v = svg(fix({ n, st })), a = +(st === 0); assert.equal(count(v, MA.C.ink), 200 + a, `黒 n=${n} st=${st}`); assert.equal(count(v, '#fff'), 300 + a, `白 n=${n} st=${st}`); }
 });
 test('表：範囲と回数が、数え直した値と一致', () => {
-  for (const e of ES) t.table(fix({ st: 6, e }), () => true).rows.forEach((r, i) => { const n = SIZES[i], v = m.draws(n, e).k.map(k => k / n).sort((a, b) => a - b); near(+r[1].value.slice(1, -1), v[49] - v[0], 1e-9); assert.equal(r[2].value, `$${v.filter(close).length}$ 回`); });
+  for (const e of ES) t.table(fix({ st: 6, e }), () => true).rows.forEach((r, i) => { const n = SIZES[i], v = m.draws(n, e).k.map(k => k / n).sort((a, b) => a - b), q = t.table(fix({ st: 5, e }), () => true).rows[i][1]; near(+q.value.slice(1, -1), v[49] - v[0], 1e-9); assert.equal(r[1], q.value, '段階6には、段階5で計算した範囲をそのまま出す'); assert.equal(r[2].value, `$${v.filter(close).length}$ 回`); });
 });
 test('池の魚の数：比の式に合う整数を順にさがした値と一致', () => { for (const k of [4, 6, 8]) { const x = []; for (let i = 24; i < 1000; i++) if (k * i === 20 * 24) x.push(i); assert.deepEqual([m.fish(k).x], x); assert.ok(ps.steps(fix({ m: 'fish', k }))[6].includes(`=${x[0]}}$`)); } });
 /** 図の魚 [x, y, 印があるか] */

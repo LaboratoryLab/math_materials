@@ -5,7 +5,8 @@ const D = [1, 2, 3, 4, 5, 6], fix = o => MA.fix(t, { ...MA.initState(t), ...o })
 const two = f => D.flatMap(a => D.map(b => [a, b])).filter(([a, b]) => f(a, b)).length;
 /** n 本から2人が続けて引く全部の順番。win は当たりの本数 */
 const draw = (n, f) => { let c = 0; for (let a = 1; a <= n; a++) for (let b = 1; b <= n; b++) if (a !== b && f(a, b)) c++; return c; };
-const open = s => { const d = t.table(s, () => true); return d.rows.map(r => r.slice(1).map(c => c.value)); };
+/** 表の1列（1つのことがら）ごとに [ますの数, 確率]。空けてある列は除く */
+const open = s => { const d = t.table(s, () => true); assert.equal(d.rows.length, 2); return d.head.map((h, j) => d.rows.map(r => r[j])).filter((c, j) => { assert.equal(!!d.head[j], typeof c[0] === 'object', '見出しと中身がそろう'); return d.head[j]; }).map(c => c.map(x => x.value)); };
 const val = v => { const q = [...v.matchAll(/\\dfrac\{(\d+)\}\{(\d+)\}/g)].map(x => x[1] / x[2]); q.forEach(x => near(x, q[0], '約分')); return q[0]; };
 
 test('さいころ：ますの数と確率が、36通りを書き出した数と一致（k は2〜12）', () => {
@@ -31,7 +32,7 @@ test('くじ：当たりの行を空いたますのまわりに90°回すと、�
   for (let i = 1; i <= 5; i++) { const to = m.LOT.filter(c => c.a === i).map(c => m.turn(i, c.b, Math.PI / 2).map(v => Math.round(v * 1e6) / 1e6).join()).sort(), col = m.LOT.filter(c => c.b === i).map(c => [i, c.a].join()).sort(); assert.deepEqual(to, col); for (const c of m.LOT.filter(c => c.a === i)) for (const th of [.4, 1, 1.5]) { const p = m.turn(i, c.b, th); near(Math.hypot(p[0] - i, p[1] - i), Math.abs(c.b - i), '中心からの長さ'); } }
 });
 test('答えを先に出さない：表は数える段階から。ますの数は、ボタンを押すまで見えない', () => {
-  assert.equal(t.table(fix({ st: 4 }), () => true), null); assert.equal(t.table(fix({ m: 'lot', st: 2 }), () => true), null); assert.equal(t.table(fix({ m: 'lot', st: 6 }), () => false).note, ''); for (const s of [fix({ st: 6 }), fix({ m: 'lot', st: 6 })]) for (const r of t.table(s, () => false).rows) for (const c of r.slice(1)) assert.doesNotMatch(c.label, /\d/);
+  assert.equal(t.table(fix({ st: 4 }), () => true), null); assert.equal(t.table(fix({ m: 'lot', st: 2 }), () => true), null); assert.equal(t.table(fix({ m: 'lot', st: 6 }), () => false).note, ''); for (const s of [fix({ st: 6 }), fix({ m: 'lot', st: 6 })]) for (const r of t.table(s, () => false).rows) for (const c of r) assert.doesNotMatch(c.label, /\d/);
 });
 
 test('練習1 差が2', () => { assert.equal(two((a, b) => Math.abs(a - b) === 2), 8); near(8 / 36, 2 / 9, ''); });

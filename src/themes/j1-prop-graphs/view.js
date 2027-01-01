@@ -1,7 +1,7 @@
 (() => {
 const { C, num, prog, clamp } = MA, M = MA.math['j1-prop-graphs'], { D, K, f, nodes } = M;
 const COL = { pt: C.main, seg: C.max, gap: C.accent, x: C.gold, y: C.min };   // 点とグラフ／線分で結んだ線／ずれ／x の長さ／y の長さ
-const TEX = { p: '2x', q: '-\\dfrac12x', r: '\\dfrac6x', t: '-\\dfrac6x' }, FIG = { p: 'y=2x', q: 'y=-\\frac{1}{2}x', r: 'y=\\frac{6}{x}', t: 'y=-\\frac{6}{x}' };
+const TEX = { p: '2x', q: '-\\dfrac12x', r: '\\dfrac6x', t: '-\\dfrac6x' }, FIG = { p: 'y = 2x', q: 'y = -\\frac{1}{2}x', r: 'y = \\frac{6}{x}', t: 'y = -\\frac{6}{x}' };
 const N = s => Math.ceil((s.st || 0) - 1e-6), rest = s => s.st >= N(s) - 1e-6, inv = s => K[s.k].inv, mix = (a, b, u) => a + (b - a) * u;
 const cal = (k, x) => ({ p: `2\\times${x}`, q: `-\\dfrac12\\times${x}`, r: `\\dfrac{6}{${x}}`, t: `-\\dfrac{6}{${x}}` })[k];
 const STEPS = s => { const k = s.k, y = `$y=${TEX[k]}$`, v = num(f(k, 1.5)), head = [`${y} のグラフは、どんな形になるか。`];
@@ -21,7 +21,7 @@ const STEPS = s => { const k = s.k, y = `$y=${TEX[k]}$`, v = num(f(k, 1.5)), hea
   ]; };
 
 /* ---------- 見る範囲。[中心x, 中心y, 中心から端まで] の間を、縦と横を同じ割合でのばしながら動く ---------- */
-const FULL = [0, 0, 6.9], WIDE = [0, 0, 13.6], ZOOM = { p: [1.75, 3.05, 3.55], q: [2.35, -1.1, 2.95], r: [2.05, 3.95, 2.6], t: [2.05, -3.95, 2.6] };
+const FULL = [0, 0, 6.9], WIDE = [0, 0, 13.6], ZOOM = { p: [1.75, 3.05, 3.55], q: [2.35, -1.1, 2.95], r: [1.75, 3.05, 3.55], t: [1.8, -2.95, 3.65] }; // どれも、x軸とy軸が両方見える範囲
 const cam = (A, B, u) => { if (u <= 0) return A; if (u >= 1) return B; const h = A[2] * (B[2] / A[2]) ** u, v = (h - A[2]) / (B[2] - A[2]); return [mix(A[0], B[0], v), mix(A[1], B[1], v), h]; };
 const view = s => { const A = ZOOM[s.k], n = N(s), out = inv(s) ? 5 : 4, [cx, cy, h] = n < 3 ? FULL : n < out ? cam(FULL, A, prog(s.st, 3, 0, .35)) : n === out ? cam(A, FULL, prog(s.st, out, 0, .32)) : inv(s) ? cam(FULL, WIDE, prog(s.st, 6, 0, .3)) : FULL;
   return { x: [cx - h, cx + h], y: [cy - h, cy + h], equal: true, pad: [13, 13, 9, 9] }; };
@@ -30,7 +30,7 @@ const view = s => { const A = ZOOM[s.k], n = N(s), out = inv(s) ? 5 : 4, [cx, cy
 /** 間かくごとの点の大きさ。Z は拡大した図、R は全体の図（細かい点がつながると、ちょうど1本の線の太さになる） */
 const Z = [6.6, 5.6, 4, 3.2, 2.5], R = [6.6, 5.4, 3, 2.7, 2.5], PALE = '#b4c8f5';
 const put = (g, x, y, t, dx, dy, o = {}) => g.text(x, y, t, { fixed: true, dx: dx * g.fs, dy: dy * g.fs, ...o });
-/** 方眼と軸。拡大していて軸が枠の外のときは、軸をかかず、x の値だけを枠の端に出す */
+/** 方眼と軸。拡大した図でも、両方の軸と目もりの数字を出す */
 const paper = (g, s, half) => {
   const neg = s.k === 't' || s.k === 'q', zoom = half < 5, F = g.fs, X0 = g.X(0), Y0 = g.Y(0), L = g.pad[3], Rr = g.w - g.pad[1], T = g.pad[0], B = g.h - g.pad[2], q = 7 * g.u, r = v => MA.round(v, 1);
   g.grid({ step: 1 });
@@ -38,11 +38,11 @@ const paper = (g, s, half) => {
   if (inx) { g.seg([g.x0, 0], [g.x1, 0], { color: C.ink, w: 1.7 }); g.b.push(`<path d="M${r(Rr + 5)} ${r(Y0)}l${r(-q * 1.5)} ${r(-q * .6)}v${r(q * 1.2)}z" fill="${C.ink}"/>`); put(g, g.x1, 0, 'x', -.3, neg && zoom || s.k === 't' ? -.85 : .95); }
   if (iny) { g.seg([0, g.y0], [0, g.y1], { color: C.ink, w: 1.7 }); g.b.push(`<path d="M${r(X0)} ${r(T - 5)}l${r(-q * .6)} ${r(q * 1.5)}h${r(q * 1.2)}z" fill="${C.ink}"/>`); put(g, 0, g.y1, 'y', .85, .35); }
   if (inx && iny) put(g, 0, 0, 'O', s.k === 'p' ? .7 : -.65, neg && zoom ? -.75 : .8);
-  const o = { size: .85, color: '#475569' }, tx = zoom ? [1, 2, 3] : half > 9 ? [-10, -5, 5, 10] : [-5, 5], ty = zoom ? [] : tx;
+  const o = { size: .85, color: '#475569' }, tx = zoom ? [1, 2, 3] : half > 9 ? [-10, -5, 5, 10] : [-5, 5], ty = zoom ? s.k === 'q' ? [-2] : neg ? [-2, -4, -6] : [2, 4, 6] : tx, now = zoom && N(s) === 3 && prog(s.st, 3, .42, .72) > 0 ? f(s.k, 1.5) : null; // now: 読み取り線の先に青で出す値
   const side = (x, y) => inv(s) && (s.k === 'r' ? x + y < 0 : x ? x > 0 : y > 0); // 双曲線のある側には、目もりの数字を置かない
-  for (const v of tx) { if (inx) g.seg([v, 5 * g.u / g.ky], [v, -5 * g.u / g.ky], { color: C.ink, w: 1.5 }); put(g, v, inx ? 0 : neg ? g.y1 : g.y0, num(v), 0, zoom ? neg ? inx ? -.8 : .2 : inx ? .85 : -.2 : side(v, 0) ? -.8 : .85, o); }
-  if (iny) for (const v of ty) { g.seg([5 * g.u / g.kx, v], [-5 * g.u / g.kx, v], { color: C.ink, w: 1.5 }); put(g, 0, v, num(v), side(0, v) ? .5 : -.45, 0, { ...o, anchor: side(0, v) ? 'l' : 'r' }); }
-  return { base: inx ? 0 : neg ? g.y1 : g.y0, neg, zoom };
+  if (inx) for (const v of tx) { g.seg([v, 5 * g.u / g.ky], [v, -5 * g.u / g.ky], { color: C.ink, w: 1.5 }); put(g, v, 0, num(v), 0, zoom ? neg ? -.8 : .85 : side(v, 0) ? -.8 : .85, o); }
+  if (iny) for (const v of ty) if (v !== now) { g.seg([5 * g.u / g.kx, v], [-5 * g.u / g.kx, v], { color: C.ink, w: 1.5 }); put(g, 0, v, num(v), side(0, v) ? .5 : -.45, 0, { ...o, anchor: side(0, v) ? 'l' : 'r' }); }
+  return { neg };
 };
 /** 点の列。大きい点は白いふちつき、細かい点は1本の線の部品にまとめてかく（重なると線に見える） */
 const dots = (g, ps, r) => {
@@ -76,7 +76,8 @@ const draw = (g, s) => {
   if (n === 3) {
     const to = sw(3, .42, .72), mid = grab(1).filter(p => p[2] % 2 && p[0] <= to), e = prog(st, 3, .78, .95), y = f(k, 1.5), c = M.chord(k, 0, 1.5);
     fold(g, base, 6);
-    if (to >= 1.5) { g.seg([1.5, A.base + (A.base ? (A.neg ? -1 : 1) * .95 * g.fs / g.ky : 0)], [1.5, y], { color: COL.pt, w: 2, dash: true }); put(g, 1.5, A.base, '1.5', 0, A.base ? A.neg ? .2 : -.2 : A.neg ? -.8 : .85, { color: COL.pt, bold: true, size: .95 }); }
+    // x=1.5 の点から、両方の軸へ読み取り線を引く
+    if (to >= 1.5) { const o = { color: COL.pt, w: 2, dash: true }, q = { color: COL.pt, bold: true, size: .95 }; g.seg([1.5, 0], [1.5, y], o).seg([0, y], [1.5, y], o); put(g, 1.5, 0, '1.5', 0, A.neg ? -.8 : .85, q); put(g, 0, y, num(y), -.45, 0, { ...q, anchor: 'r' }); }
     dots(g, base, Z[0]); dots(g, mid, Z[1]);
     if (I && e > 0) { g.seg([1.5, y], [1.5, mix(y, c, e)], { color: COL.gap, w: 5 }); if (e > .6) put(g, 1.5, (y + c) / 2, 'ずれ', .95, A.neg ? .35 : -.35, { anchor: 'l', color: COL.gap, bold: true }); }
     return;

@@ -90,7 +90,7 @@ MA.define({
     { key: 'q', label: '右辺の数', name: '右辺の数', min: M.Q[0], max: M.Q[1], step: 1, init: 16, marks: [5, 10, 16, 21] }
   ],
   plots: [{ ratio: .9, view, draw }],
-  table: s => { if (s.st < 7) return null; const T = texts(s.p, s.q, 'dfrac'), row = (k, v, sg) => [`$x=${v}$`, { calc: k, label: '左辺', value: `$${check(s.p, s.q, sg)}$` }]; return { title: `解を $x^2+${s.p}x$ に代入して確かめる`, rows: [row('pos', T.x, 1), row('neg', T.neg, -1)] }; },
+  table: s => { if (s.st < 7) return null; const T = texts(s.p, s.q, 'dfrac'), row = (k, v, sg) => { const [e, r] = check(s.p, s.q, sg).split('='); return [`$${v}$`, { calc: k, label: `$${e}$`, value: `$${r}$` }]; }; return { head: ['$x$', `$x^2+${s.p}x$ の値`], rows: [row('pos', T.x, 1), row('neg', T.neg, -1)] }; },
   points: [
     '$x^2+px$ に、$x$ の係数の半分の2乗 $\\left(\\dfrac p2\\right)^2$ をたすと $\\left(x+\\dfrac p2\\right)^2$',
     '$(x+m)^2=n$ の形にすれば、$x+m=\\pm\\sqrt n$ から $x=-m\\pm\\sqrt n$',

@@ -3,6 +3,7 @@ const { C, prog: P } = MA, M = MA.math['j1-subtraction'];
 const INK = '#22304d', GREY = '#64748b', F = { fixed: true };
 const CA = C.main, CB = C.min, CO = C.sub, CX = C.max;                     // ひかれる数、ひく数、符号を変えた数、答え
 const N = v => v > 0 ? `+${v}` : `${v}`, B = v => v ? `(${N(v)})` : '0';    // 図と文の数。正の数にも + をつける
+const LIFT = 14;                                                          // 持ち手を数直線より上へ上げる分（px）
 const way = v => v > 0 ? `右へ $${v}$` : `左へ $${-v}$`;
 // 段の高さ。数直線の上が「ひき算」、下が「たし算」。1つの段に矢印は1本だけ
 const Y = { eqT: 9.5, sub: 7.75, box: 6.05, line: 4.85, add: 3.2, opp: 1.65, eqB: .3 };
@@ -57,7 +58,7 @@ function draw(g, s) {
   for (const v of [-10, -5, 5, 10]) if (!num[v] && ![v - 1, v + 1].some(k => num[k])) num[v] = '#8a97ab';
   Object.entries(num).forEach(([v, color]) => g.text(+v, y, N(+v), { ...F, dy: 1.05 * fs, size: .9, bold: color !== '#8a97ab', color }));
   if (end < .5) g.pt(b, y, { color: CB, r: a === b ? 9.5 : 7 }); g.pt(a, y, { color: CA, r: a === b && end < .5 ? 5 : a === d && now > .5 ? 10 : 7 }); if (now > .5) g.pt(d, y, { color: CX, r: a === d ? 5 : 7.5 });
-  if (st < .15) g.text(a, y, 'ひかれる数', { ...F, dy: -1.35 * fs, bold: true, color: CA }).text(b, y, 'ひく数', { ...F, dy: 2.35 * fs, bold: true, color: CB });
+  if (st < .15) g.text(a, y, 'ひかれる数', { ...F, dy: -(LIFT + 21 + .6 * fs), bold: true, color: CA }).text(b, y, 'ひく数', { ...F, dy: 2.35 * fs, bold: true, color: CB });
 
   // 矢印。移ったあとの、もとの場所には薄い跡
   const ghost = (k, v, color, op) => { if (op > .02 && v[0] !== v[1]) bar(g, [g.X(v[0]), g.Y(Y[k])], [g.X(v[1]), g.Y(Y[k])], Math.abs(v[1] - v[0]), color, op); };
@@ -86,7 +87,7 @@ const STEPS = s => { const { a, b } = s, d = M.diff(a, b), m = M.flip(b), q = `$
     a && b ? `$${N(b)}$ から $${N(a)}$ へは、$0$ を通って進んでもよい。着く所は同じ。` : b ? `$${N(b)}$ から $0$ へ進むだけで、着く。` : a ? `もう $0$ にいるので、$0$ から $${N(a)}$ へ進むだけ。` : '始まりも終わりも $0$ なので、動かない。',
     b ? `$${N(b)}$ から $0$ への矢印は、ひく数 $${N(b)}$ の矢印と長さが同じで、向きが反対。だから $${N(m)}$。` : 'ひく数が $0$ なので、動かない。',
     b ? `たす順を変えても、答えは同じ。$${N(m)}$ の矢印を、$${N(a)}$ ${a ? 'の矢印の先につなぐ' : 'から始める'}。` : `$0$ をたしても、着く所は $${N(a)}$ のまま。`,
-    `$\\square$ の矢印${d ? ` $${N(d)}$ ` : ''}も、$0$ から始めると同じ所に着く。だから $${q}=${B(a)}+${B(m)}$。`
+    `$\\square$ の矢印${d ? ` $${N(d)}$ ` : ''}も、$0$ から始めると同じ所に着く。<br>だから $\{${q}=${B(a)}+${B(m)}\}$`
   ]; };
 
 const slider = (key, label) => ({ key, label, name: label, min: -5, max: 5, step: 1, init: key === 'a' ? 2 : -3, marks: [[-5, '−5'], [0, '0'], [5, '+5']], show: N });
@@ -101,7 +102,8 @@ MA.define({
     slider('a', 'ひかれる数'), slider('b', 'ひく数')
   ],
   plots: [{ ratio: .98, view: { x: [-10.7, 10.7], y: [-.1, 9.9], pad: [8, 12, 8, 12] }, draw,
-    handles: s => [...(s.st < 6 ? [{ x: s.b, y: Y.line, name: 'ひく数', move: x => ({ b: Math.round(x) }) }] : []), { x: s.a, y: Y.line, name: 'ひかれる数', move: x => ({ a: Math.round(x) }) }] }],
+    // 持ち手の点線の丸（半径18px）が下の数に重ならないように、点より少し上に置く。点も持ち手の中に入る
+    handles: (s, g) => [...(s.st < 6 ? [{ x: s.b, y: Y.line + LIFT / g.ky, name: 'ひく数', move: x => ({ b: Math.round(x) }) }] : []), { x: s.a, y: Y.line + LIFT / g.ky, name: 'ひかれる数', move: x => ({ a: Math.round(x) }) }] }],
   readout: s => { const d = `$${N(M.diff(s.a, s.b))}$`, r = []; if (s.st >= 2) r.push([`$${B(s.a)}-${B(s.b)}$`, d, CX]); if (s.st >= 5) r.push([`$${B(s.a)}+${B(M.flip(s.b))}$`, d, CX]); return r; },
   cases: s => s.st < 6 ? { groups: [] } : { groups: [{ title: '答えは、ひかれる数とくらべて', items: [['負の数をひく', '大きくなる'], ['$0$ をひく', '変わらない'], ['正の数をひく', '小さくなる']].map(([when, then], i) => ({ when, then, on: M.zone(s.b) === i })) }] },
   thumb: { st: 6 },

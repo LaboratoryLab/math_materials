@@ -8,7 +8,7 @@ const KM = 13.4;                                                            // �
 const HEAD = 4.13, WORD = -3.72, CALC = -4.3;                               // 見出し、ことばの式、数の式の高さ。時間 t の道は高さ -t
 
 /** 左に時間、まん中に道、右に位置の欄 */
-const view = (s, w) => { const f = MA.clamp(Math.max(w / 34, w > 420 ? w / 40 : 0), 15, 24), p = 6, l = 5.75 * f, r = 4.75 * f, k = (w - 2 * p - l - r) / (2 * KM); return { x: [-KM - l / k, KM + r / k], y: [-4.68, 4.44], pad: [p, p, p, p] }; };
+const view = (s, w) => { const f = MA.clamp(Math.max(w / 34, w > 420 ? w / 40 : 0), 15, 24), p = 6, l = 6.05 * f, r = 5.05 * f, k = (w - 2 * p - l - r) / (2 * KM); return { x: [-KM - l / k, KM + r / k], y: [-4.68, 4.44], pad: [p, p, p, p] }; };
 
 /** 歩いている人。足もとの真ん中が (x, y)。d：向き（東 1、西 -1） */
 function person(g, x, y, d, color, edge) {
@@ -24,7 +24,7 @@ function draw(g, s) {
   const ask = n === 3 && x > .8 && s.t === 0;
 
   // いま見ている時間の帯
-  const strip = (t, o) => g.rect(g.x0, -t - .2, g.x1 - g.x0, .98, o);
+  const SX = g.ux(g.X(PX) + 1.2 * fs), strip = (t, o) => g.rect(g.x0, -t - .2, SX - g.x0, .98, o); // 右は「位置」の数まで。1行ごとの変わり方の矢印は帯の外
   strip(now, { fill: '#fdeeb5', fop: .6, color: '#dfb13a', w: 1.6 }); if (ask) strip(-1, { color: '#dfb13a', w: 1.8, dash: true });
 
   // 道と O
@@ -49,7 +49,7 @@ function draw(g, s) {
   for (let k = -3; k <= 3; k++) { const on = rest && k === row, y = -k + .25;
     g.text(L, y, when(k), { ...F, anchor: 'l', size: .84, color: on ? INK : GREY, bold: on }).text(TX, y, N(k), { ...F, anchor: 'r', size: 1.05, bold: true, color: CT });
     if (seen(k)) g.text(PX, y, N(M.pos(v, k)), { ...F, anchor: 'r', dx: .95 * fs, size: 1.1, bold: true, color: CX }); else if (ask && k === -1) g.text(PX, y, '？', { ...F, size: 1.15, bold: true, color: CX }); }
-  if (n === 6) for (let k = 2; k >= -3; k--) { const u = MA.clamp((x - .05 - (2 - k) * .14) / .16, 0, 1); if (u > 0) jump(g, g.X(PX) + 1.2 * fs, k, u, N(-v)); }
+  if (n === 6) for (let k = 2; k >= -3; k--) { const u = MA.clamp((x - .05 - (2 - k) * .14) / .16, 0, 1); if (u > 0) jump(g, g.X(PX) + 1.5 * fs, k, u, N(-v)); }
   if (rest && (n === 4 ? row === -1 : (n < 2 || n === 3) && row === 0)) g.text(v * (row + 1), up - row, '4 km', { ...F, anchor: d < 0 ? 'r' : 'l', dx: d * .35 * fs, size: .9, bold: true, color: CV });
 
   // 式
@@ -81,7 +81,7 @@ MA.define({
   id: 'j1-sign-product', subject: 'J1', unit: '正の数・負の数',
   title: '負の数×負の数が正になるわけ',
   lead: '西へ歩く人が、いまより前にはどこにいたか。時間をもどして位置を調べ、負の数×負の数が正の数になるわけを考える。',
-  problem: ({ v }) => `東西の道を${way(v)}へ時速 $4$ km で歩く人が、いま地点 O にいる。東と、いまより後を正の数として、$3$ 時間後と $3$ 時間前の位置を、速さ×時間 で求めなさい。`,
+  problem: ({ v }) => `${way(v)}へ時速 $4$ km で歩く人が、いま O にいる。東と、いまより後を正の数とし、$3$ 時間後と $3$ 時間前の位置を 速さ×時間 で求めなさい。`,
   vary: '時間を、$-3$（$3$ 時間前）から $+3$（$3$ 時間後）まで',
   params: [
     { key: 'st', type: 'step', init: 0, ms: n => [0, 2000, 3400, 3000, 2600, 3800, 3000][n], steps: STEPS },

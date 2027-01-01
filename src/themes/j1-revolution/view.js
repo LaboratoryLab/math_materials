@@ -3,10 +3,10 @@ const { C, num, prog } = MA, M = MA.math['j1-revolution'], { H, EL, AZ } = M, PI
 // 色の意味：青＝もとの図形と、それが2つならぶ切り口①。赤＝線分 PQ と、それがえがく切り口②。黄＝切る平面。灰青＝立体の表面
 const FIG = '#9db8f7', BLUE = C.main, RED = C.max, DISC = '#f8bb9d', BODY = { outer: '#e1e8f5', top: '#eff3fa', inner: '#c2cde2' }, LINE = '#475569', MER = '#bcc8de', PLANE = '#fde68a', GOLD = C.gold;
 const T = {
-  rect: { p: '縦 $6$ cm、横 $2$ cm の長方形を、縦の辺を軸 $\\ell$ として', name: '円柱', one: '長方形', a: '2\\times(6\\times2)', A: '24' },
-  tri: { p: '底辺 $3$ cm、高さ $6$ cm の直角三角形を、高さの辺を軸 $\\ell$ として', name: '円錐', one: '二等辺三角形', a: '2\\times\\Bigl(\\dfrac12\\times3\\times6\\Bigr)', A: '18' },
-  semi: { p: '半径 $3$ cm の半円を、直径を軸 $\\ell$ として', name: '球', one: '円', a: '\\pi\\times3^2', A: '9\\pi' },
-  far: { p: '縦 $6$ cm、横 $2$ cm の長方形を、$1$ cm はなれた直線 $\\ell$ を軸として', name: '円柱の中を円柱の形にくりぬいた立体', one: '合同な長方形が2つ', a: '2\\times(6\\times2)', A: '24' }
+  rect: { p: '縦 $6$ cm、横 $2$ cm の長方形を、縦の辺を軸 $\\ell$ に', name: '円柱', one: '長方形', a: '2\\times(6\\times2)', A: '24' },
+  tri: { p: '底辺 $3$ cm、高さ $6$ cm の直角三角形を、高さを軸 $\\ell$ に', name: '円錐', one: '二等辺三角形', a: '2\\times\\Bigl(\\dfrac12\\times3\\times6\\Bigr)', A: '18' },
+  semi: { p: '半径 $3$ cm の半円を、直径を軸 $\\ell$ に', name: '球', one: '円', a: '\\pi\\times3^2', A: '9\\pi' },
+  far: { p: '縦 $6$ cm、横 $2$ cm の長方形を、$1$ cm はなれた軸 $\\ell$ で', name: '円柱の中を円柱の形にくりぬいた立体', short: '円柱を円柱でくりぬいた形', one: '合同な長方形が2つ', a: '2\\times(6\\times2)', A: '24' }
 };
 const land = (w, h) => w > h * 1.25, mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), FX = { fixed: true, anchor: 'm' }, SE = Math.sin(EL), CE = Math.cos(EL), pol = (r, t) => [r * Math.cos(t), r * Math.sin(t)];
 /** 取り出した切り口の中心（横, 縦）と、どけた部分のずれ。横長の画面では右、縦長では下 */
@@ -107,13 +107,13 @@ function draw(g, s) {
     }
   }
 }
-const two = s => { const k = s.f, x = s.x, [r] = M.radius(k, x); return k === 'far' ? { n: '大きい円から小さい円をのぞいた形', a: '\\pi\\times3^2-\\pi\\times1^2', A: '8\\pi' } : k === 'semi' && x !== 3 ? { n: '円', less: true } : { n: '円', a: `\\pi\\times${num(r)}^2`, A: `${r === 1 ? '' : num(r ** 2, 4)}\\pi` }; };
+const two = s => { const k = s.f, x = s.x, [r] = M.radius(k, x); return k === 'far' ? { n: '円から小さい円をのぞいた形', a: '\\pi\\times3^2-\\pi\\times1^2', A: '8\\pi' } : k === 'semi' && x !== 3 ? { n: '円', less: true } : { n: '円', a: `\\pi\\times${num(r)}^2`, A: `${r === 1 ? '' : num(r ** 2, 4)}\\pi` }; };
 MA.define({
   id: 'j1-revolution', subject: 'J1', unit: '空間図形',
   title: '回転体',
   lead: '平面の図形を軸のまわりに1回転させて立体をつくり、軸をふくむ平面と、軸に垂直な平面で切った切り口の形と面積を調べる。',
-  problem: s => `${T[s.f].p}1回転させる。この立体を、① $\\ell$ をふくむ平面、② 点 $\\mathrm{P}$ を通り $\\ell$ に垂直な平面で切る。切り口の形と面積${s.f === 'semi' ? '（②は最も大きいとき）' : ''}を求めなさい。`,
-  vary: '①の平面の向き。②の $x$ cm（$\\ell$ の上で、いちばん上から点 $\\mathrm{P}$ までの長さ）',
+  problem: s => `${T[s.f].p}1回転させる。① $\\ell$ をふくむ、② ${s.f === 'tri' ? '$\\mathrm{P}$ で ' : ''}$\\ell$ に垂直な平面での切り口の形と面積${s.f === 'semi' ? '（②は最大のとき）' : ''}を求めなさい。`,
+  vary: '①の平面の向き、②で切る点 $\\mathrm{P}$ の位置 $x$ cm（上から）',
   params: [
     { key: 'f', type: 'choice', pick: true, label: '図形', init: 'tri', options: [['rect', '長方形'], ['tri', '直角三角形'], ['semi', '半円'], ['far', 'はなれた長方形']] },
     { key: 'd', label: '平面の向き', name: '平面の向き', min: 0, max: 90, step: 5, init: 0, marks: [[0, '0°'], [45, '45°'], [90, '90°']], show: x => `${x}^\\circ`, when: s => s.st > 2 && s.st <= 4 },
@@ -130,9 +130,10 @@ MA.define({
     ]; } }
   ],
   plots: [{ ratio: 1.29, view, draw, handles: s => s.st < 5 ? [] : [{ x: 0, y: (H - s.x) * CE, name: '点 P', move: (_, y) => ({ x: H - y / CE }) }] }],
-  table: s => { if (s.st < 2) return null; const k = s.f, t = T[k], w = two(s), rows = [['できる立体', t.name]];
-    if (s.st >= 4) rows.push([`<span style="color:${BLUE}">①の切り口：${t.one}</span>`, { calc: 'one', label: `$${t.a}$`, value: `$${t.A}$（cm²）` }]);
-    if (s.st >= 7) rows.push([`<span style="color:${RED}">②の切り口：${w.n}</span>`, w.less ? '$9\\pi$ cm² より小さい' : { calc: 'two', label: `$${w.a}$`, value: `$${w.A}$（cm²）` }]);
+  table: s => { if (s.st < 2) return null; const k = s.f, t = T[k], w = two(s), rows = [], tag = (c, x) => `<span style="color:${c}">${x}</span>`; // 字が右の欄からはみ出さないように、形と面積は別の行にする
+    if (s.st < 4) rows.push(['できる立体', t.short || t.name]);
+    else rows.push([tag(BLUE, '①の形'), tag(BLUE, t.one)], [tag(BLUE, '面積'), { calc: 'one', label: `$${t.a}$`, value: `$${t.A}$ cm²` }]);
+    if (s.st >= 7) rows.push([tag(RED, '②の形'), tag(RED, w.n)], [tag(RED, '面積'), w.less ? '$9\\pi$ cm² より小さい' : { calc: 'two', label: `$${w.a}$`, value: `$${w.A}$ cm²` }]);
     return { rows }; },
   points: [
     '平面の図形を、直線 $\\ell$ のまわりに1回転させてできる立体を<b>回転体</b>、$\\ell$ を<b>回転の軸</b>という。',

@@ -28,8 +28,8 @@ function words(g, px, py, k, size = 1, at = 'm') {
 /** 数え方 w の式。v：個数（数か 'n'）、m：変わる数の印の濃さ、part：イで、ひく部分を出すか */
 function expr(w, v, m, part = true) { const t = v === 'n' ? '' : '×', N = c => [String(v), c, m], k = COL[w];
   if (w === 'a') return [['1', k.one], [' + '], ['3' + t, k.set], N(k.set)];
-  if (w === 'b') return [['4' + t, k.sq], N(k.sq), ...(part ? [[' - '], ['(', k.ex], N(k.ex), ['-1)', k.ex]] : [])];
-  return [['2' + t, k.hor], N(k.hor), [' + '], ['(', k.ver], N(k.ver), ['+1)', k.ver]]; }
+  if (w === 'b') return [['4' + t, k.sq], N(k.sq), ...(part ? [[' - '], ['(', k.ex], N(k.ex), [' - ', k.ex], ['1)', k.ex]] : [])];
+  return [['2' + t, k.hor], N(k.hor), [' + '], ['(', k.ver], N(k.ver), [' + ', k.ver], ['1)', k.ver]]; }
 
 function single(g, s) {
   const { w, n, st } = s, f = g.fs, U = g.kx, X = x => g.X(x), L = LAST[w], p = (k, a = 0, b = 1) => P(st, k, a, b);
@@ -55,8 +55,8 @@ function single(g, s) {
   const under = low + 1.05 * f, k = COL[w], put = (x, y, t, at) => words(g, x, y, t, 1, at);
   if (w === 'a' && p(2, 0, .1) > .5) { put(X(0), under, [['1本', k.one]]); for (let i = 0; i < n; i++) if (p(2, .1 + .35 * i / n, .15 + .35 * i / n) > .5) put(X((i + 1) * M.G + i + .5), under, [['3本', k.set]]); }
   if (w === 'b') { if (p(1, .9, 1) > .5 && p(2, 0, .15) < .5) for (let i = 0; i < n; i++) put(X(i * M.G + i + .5), under, [['4本', k.sq]]);
-    if (n > 1 && p(3, .7, .8) > .5) put(X(n - 1) + .7 * f, low + (M.DROP - .5) * U, [['(', k.ex], [String(v), k.ex], ['-1)', k.ex], ['本', k.ex]], 'l'); }
-  if (w === 'c' && p(2, .4, .5) > .5) { const x = X(n + M.G) + .75 * f; for (const y of [low - (1 + M.H) * U, low + M.H * U]) put(x, y, [[String(v), k.hor], ['本', k.hor]], 'l'); put(x, low - .5 * U, [['(', k.ver], [String(v), k.ver], ['+1)', k.ver], ['本', k.ver]], 'l'); }
+    if (n > 1 && p(3, .7, .8) > .5) put(X(n - 1) + .7 * f, low + (M.DROP - .5) * U, [['(', k.ex], [String(v), k.ex], [' - ', k.ex], ['1)', k.ex], ['本', k.ex]], 'l'); }
+  if (w === 'c' && p(2, .4, .5) > .5) { const x = X(n + M.G) + .75 * f; for (const y of [low - (1 + M.H) * U, low + M.H * U]) put(x, y, [[String(v), k.hor], ['本', k.hor]], 'l'); put(x, low - .5 * U, [['(', k.ver], [String(v), k.ver], [' + ', k.ver], ['1)', k.ver], ['本', k.ver]], 'l'); }
 
   // 式
   const shown = w === 'b' ? p(1, .9, 1) : p(2, .6, .7); if (shown > .5) words(g, g.w / 2, base, expr(w, v, mark, w !== 'b' || p(3, .7, .8) > .5), 1.55);
@@ -66,9 +66,9 @@ function single(g, s) {
 function compare(g, s) {
   const { n, st } = s, f = g.fs, U = g.kx, gap = Math.max(0, g.h - 8.3 * f - 3.6 * U) / 3; let y = gap * .5 + .2 * f;
   ['a', 'b', 'c'].forEach((w, r) => { const u = (a, b) => P(st, r + 1, a, b), line = y + .95 * f, hi = w === 'c' ? M.H : 0, low = y + 1.95 * f + (1 + hi) * U; y = low + hi * U + .72 * f + gap;
-    const set = w === 'a' ? 0 : u(.35, .9), gone = u(0, .35), e = expr(w, 'n', 0);
-    words(g, g.X(0) - .1 * f, line, [[NAME[w], C.gray]], .95, 'l'); const x = words(g, g.X(0) + 4.6 * f, line, e, 1.25, 'l'); if (u(.85, 1) > .5) words(g, x, line, [[' = '], ['3n + 1', INK]], 1.25, 'l');
-    for (const q of M.sticks(w, n)) { const [dx, dy] = M.off(w, q, { one: 1, set: q.extra ? 0 : set }); if (q.extra) { if (gone < .98) stick(g, q, dx, low + gone * .3 * U, pale(COL.b.ex, 1 - gone)); } else stick(g, q, dx, low - dy * U, colOf(w, q)); } });
+    const set = w === 'a' ? 0 : u(.35, .9), gone = u(0, .35), e = expr(w, 'n', 0), lift = hi * U * set; // 組にまとまって上の棒が下りる分だけ全体を上げて、式との間を3段とも同じにする
+    g.text(0, g.uy(line), NAME[w], { ...F, anchor: 'l', size: .95, bold: true, color: C.gray }); const x = words(g, g.X(0) + 4.6 * f, line, e, 1.25, 'l'); if (u(.85, 1) > .5) words(g, x, line, [[' = '], ['3n', INK], [' + '], ['1', INK]], 1.25, 'l');
+    for (const q of M.sticks(w, n)) { const [dx, dy] = M.off(w, q, { one: 1, set: q.extra ? 0 : set }); if (q.extra) { if (gone < .98) stick(g, q, dx, low + gone * .3 * U, pale(COL.b.ex, 1 - gone)); } else stick(g, q, dx, low - dy * U - lift, colOf(w, q)); } });
 }
 const draw = (g, s) => s.w === 'd' ? compare(g, s) : single(g, s);
 
