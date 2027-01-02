@@ -3,7 +3,7 @@
 (function (root) {
 'use strict';
 const MA = root.MA = { themes: {}, math: {} };
-MA.define = t => { MA.themes[t.id] = t; return t; };
+MA.define = t => { MA.themes[t.id] = t; if (/^j\d-/.test(t.id)) MA.stick = true; return t; };
 
 /* ---------- 色（意味で使い分ける） ---------- */
 const C = MA.C = {
@@ -51,7 +51,9 @@ MA.tex = (t, display = false) => {
   const h = root.katex.renderToString(display ? t : '\\displaystyle ' + t, { displayMode: display, throwOnError: true, strict: false });
   if (cache.size > 3000) cache.clear(); cache.set(k, h); return h;
 };
-MA.html = s => String(s).replace(/\$\$([\s\S]+?)\$\$/g, (_, t) => MA.tex(t, true)).replace(/\$([^$]+?)\$/g, (_, t) => MA.tex(t));
+/** 文の中の $…$ を式にする。中学校（stick）では、短い式とすぐ前後のかっこ・句読点をひとまとまりにして、句点だけが次の行へ落ちないようにする */
+MA.html = s => String(s).replace(/\$\$([\s\S]+?)\$\$/g, (_, t) => MA.tex(t, true)).replace(/([（「]?)\$([^$]+?)\$([、。）」]*)/g, (_, a, t, b) => {
+  const h = a + MA.tex(t) + b; return MA.stick && a + b && t.replace(/\\(?:mathrm|,|!)|[{}\\]/g, '').length <= 18 ? `<span style="white-space:nowrap">${h}</span>` : h; });
 
 /* ---------- 3次元の見取り図（平行投影） ---------- */
 /** cam(横回転, 縦回転)([x,y,z]) → [u, v, 奥行き]。z軸が上。角はラジアン */
