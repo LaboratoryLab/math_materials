@@ -10,10 +10,7 @@ MA.math['j2-parallel-angles'] = (() => {
   /** 段階4で、m を一度傾けて（平行でないときは平行にして）もどす。k：0〜1〜0 */
   const swing = (d, k) => d + ((d === 0 ? 15 : 0) - d) * k;
 
-  /** 問い2：C が原点、AC の長さは 4。∠B=b°、∠C=c°。D は BC の延長上、CE は BA を C まで平行移動した線 */
-  const AC = 4, AMIN = 30, tri = (b, c) => { const a = 180 - b - c, C = [0, 0], A = add(C, unit(180 - c), AC), B = [-AC * Math.sin(a * D) / Math.sin(b * D), 0]; return { A, B, C, D: [1.7, 0], e: unit(b), a: { O: A, a0: ang(sub(B, A)), w: a }, b: { O: B, a0: 0, w: b }, c: { O: C, a0: 180 - c, w: c } }; };
-
-  /** 問い3：ℓ と m の間の折れ線 APB。P が原点。a は A、b は B にある角。G は AP の延長と m の交点 */
+  /** 問い2：ℓ と m の間の折れ線 APB。P が原点。a は A、b は B にある角。G は AP の延長と m の交点 */
   const H3 = 1.75, bend = (a, b) => { const A = [-H3 / Math.tan(a * D), H3], B = [-H3 / Math.tan(b * D), -H3], G = [-A[0], -H3], P = [0, 0]; return { A, B, P, G, h: H3, a: { O: A, a0: -a, w: a }, b: { O: B, a0: 0, w: b }, x: { O: P, a0: 180 - a, w: a + b }, r: Math.min(.92, .47 * (G[0] - B[0])) }; };
-  return { D, unit, add, sub, lerp, ang, dist, carry, par, swing, tri, bend, A0, AMIN };
+  return { D, unit, add, sub, lerp, ang, dist, carry, par, swing, bend, A0 };
 })();

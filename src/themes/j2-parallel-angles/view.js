@@ -1,7 +1,7 @@
 (() => {
 const { C, prog } = MA, M = MA.math['j2-parallel-angles'], { add, lerp, unit } = M;
-// 色の意味：だいだい＝∠a、青＝∠b、緑＝∠c、紫＝求める角（∠x、外角）、赤紫＝ずれ。塗った角が、移す角
-const COL = { a: C.max, b: C.main, c: C.min, x: C.sub, gap: C.accent }, INK = C.ink, R = t => `\\mathrm{${t}}`, AN = t => `\\angle ${t}`, LM = '$\\ell\\,/\\!/\\,m$', BE = `$${R('BA')}\\,/\\!/\\,${R('CE')}$`;
+// 色の意味：だいだい＝∠a、青＝∠b、緑＝∠c、紫＝求める角（∠x）、赤紫＝ずれ。塗った角が、移す角
+const COL = { a: C.max, b: C.main, c: C.min, x: C.sub, gap: C.accent }, INK = C.ink, R = t => `\\mathrm{${t}}`, AN = t => `\\angle ${t}`, LM = '$\\ell\\,/\\!/\\,m$';
 const N = s => Math.ceil(s.st - 1e-6), hump = (v, i) => { const u = prog(v, i, .05, .42), w = prog(v, i, .58, .95); return v > i - 1 && v < i ? u - w : 0; };
 
 /* ---------- 部品 ---------- */
@@ -39,29 +39,7 @@ const drawPar = (g, s) => {
   put(g, [X, P[1]], 'ℓ', 0, .65); put(g, at(X), 'm', d, .7); put(g, [nu[0] * e * .96, nu[1] * e * .96], 'n', -25, .8);
 };
 
-/* ---------- 問い2：三角形の内角 ---------- */
-const drawTri = (g, s) => {
-  const n = N(s), st = s.st, q = M.tri(s.b, s.c), { A, B, D } = q, O = q.C, r = Math.min(1.12, -.48 * B[0]), CE = 2.35, E = add(O, q.e, CE), g1 = prog(st, 1, 0, .25), g2 = prog(st, 1, .3, .9), lab = (st >= 1 || g2 === 1);
-  if (n >= 1) g.seg(O, lerp(O, D, g1), { color: INK, w: 3 });
-  if (n === 1 && g2 > 0 && g2 < 1) g.seg(lerp(B, O, g2), add(lerp(B, O, g2), q.e, M.dist(A, B)), { color: C.gray, w: 3.6 });
-  if (lab) g.seg(O, E, { color: C.gray, w: 3.4 });
-  const u3 = prog(st, 3, .08, .46), v3 = prog(st, 3, .55, .94), u2 = prog(st, 2, .05, .95), go = n === 3 && st < 3, fade = go ? prog(st, 3, 0, .08) - prog(st, 3, .94, 1) : 0;
-  if (fade > 0) { g.seg(O, add(O, M.sub(O, A), .5), { color: C.gray, w: 2.2, dash: true, op: fade }); g.seg(O, add(O, q.e, -2), { color: C.gray, w: 2.2, dash: true, op: fade }); }
-  sec(g, q.a, r, 'a'); sec(g, q.b, r, 'b'); sec(g, q.c, r, 'c', { op: 1 - .65 * prog(st, 5, 0, .4) });
-  if (n === 5) inner(g, q.c, r, 'c', COL.c);
-  g.poly([A, B, O], { color: INK, w: 3.4 });
-  if (n >= 2) sec(g, M.carry(q.b, O, u2), r, 'b', { edge: u2 < 1 });
-  if (n >= 3) sec(g, M.carry(q.a, O, u3, v3), r, 'a', { edge: v3 < 1 });
-  if (lab) { chev(g, lerp(B, A, .53), s.b); chev(g, add(O, q.e, 1.75), s.b); }
-  const ro = r * 1.24;
-  if (n === 4) { const k = prog(st, 4, .1, .9); g.seg([ro * 1.25, 0], [-ro * 1.25, 0], { color: COL.x, w: 5.5, op: k }); g.poly(arc({ O, a0: 0, w: 180 * k }, ro), { close: false, color: COL.x, w: 3.8 }); }
-  if (n === 5) { const w = 180 - s.c * prog(st, 5, .1, .9); g.poly(arc({ O, a0: 0, w }, ro), { close: false, color: COL.x, w: 3.8 }); }
-  g.pt(...O, { r: 4.6, color: INK });
-  put(g, A, 'A', q.a.a0 + q.a.w / 2 + 180, HD(g)); put(g, B, 'B', 225, HD(g)); put(g, O, 'C', 217, 1.35);
-  if (g1 === 1 && n >= 1) put(g, D, 'D', 270, .85); if (lab) put(g, E, 'E', s.b, .8);
-};
-
-/* ---------- 問い3：折れ線の角 ---------- */
+/* ---------- 問い2：折れ線の角 ---------- */
 const drawBend = (g, s) => {
   const n = N(s), st = s.st, q = M.bend(s.a, s.e), { A, B, P, G, h, r } = q, X = 2.7, out = 1 - prog(st, 4, 0, .15), k = prog(st, 1, .05, .95), L = y => [[-2.7, y], [X, y]];
   g.seg(...L(h), { color: INK, w: 3 }).seg(...L(-h), { color: INK, w: 3 }); chev(g, [2.36, h], 0); chev(g, [2.36, -h], 0);
@@ -77,9 +55,9 @@ const drawBend = (g, s) => {
 };
 
 /* ---------- 枠 ---------- */
-const BOX = { par: [[-3.95, 3.95], [-3.02, 3.02]], tri: [[-5.35, 1.95], [-1.15, 4.2]], bend: [[-2.72, 3.08], [-1.95, 1.95]] };
-const view = s => ({ x: BOX[s.k][0], y: BOX[s.k][1], equal: true, pad: s.k === 'par' ? [8, 8, 8, 8] : s.k === 'tri' ? [34, 20, 8, 24] : [34, 12, 34, 12] });
-const draw = (g, s) => ({ par: drawPar, tri: drawTri, bend: drawBend })[s.k](g, s);
+const BOX = { par: [[-3.95, 3.95], [-3.02, 3.02]], bend: [[-2.72, 3.08], [-1.95, 1.95]] };
+const view = s => ({ x: BOX[s.k][0], y: BOX[s.k][1], equal: true, pad: s.k === 'par' ? [8, 8, 8, 8] : [34, 12, 34, 12] });
+const draw = (g, s) => ({ par: drawPar, bend: drawBend })[s.k](g, s);
 
 /* ---------- 文 ---------- */
 const STEPS = {
@@ -89,69 +67,56 @@ const STEPS = {
     `$${AN('b')}$ を $180^\\circ$ 回す。直線は半回転しても同じ直線に重なるから、いつも $${AN('b=')}${AN('c')}$。向かい合う角を<b>対頂角</b>という。`,
     `$${AN('a')}$ を平行移動して、そのまま $180^\\circ$ 回す。<br>${on ? `錯角 $${AN('c')}$ にぴったり重なる。$${AN('a=')}${AN('c')}$` : `平行でないから、錯角 $${AN('c')}$ ともずれる。`}`,
     `$m$ の傾きを変えると、ずれが出たり消えたりする。同位角も錯角も、$${AN('a')}$ と等しいのは ${LM} のときだけ。`]; },
-  tri: () => [
-    `$\\triangle${R('ABC')}$ の3つの内角を、1つの点に集めて合わせる。`,
-    `$${R('BC')}$ をのばして $${R('CD')}$ とする。$${R('BA')}$ を $${R('C')}$ まで平行移動して、平行な線 $${R('CE')}$ をひく。`,
-    `$${AN('b')}$ を $${R('BC')}$ にそって平行移動すると、$${AN(R('ECD'))}$ にぴったり重なる。<br>${BE} の同位角。`,
-    `$${AN('a')}$ を $${R('AC')}$ にそって平行移動して $180^\\circ$ 回すと、$${AN(R('ACE'))}$ にぴったり重なる。<br>${BE} の錯角。`,
-    `3つの角が $${R('C')}$ に集まって、一直線になった。<br>${`$${AN('a+')}${AN('b+')}${AN('c=180^\\circ')}$`}`,
-    `$${R('C')}$ の<b>外角</b> $${AN(R('ACD'))}$ は、移した2つの角を合わせた角。<br>$${AN(R('ACD'))}=${AN('a+')}${AN('b')}$`],
   bend: () => [
     `${LM} の間に、$${R('P')}$ で折れた線がある。<br>$${AN('a')}$ と $${AN('b')}$ を、$${AN('x')}$ の所へ移せないか。`,
     `$\\ell$ を $${R('P')}$ まで平行移動して、折れ目 $${R('P')}$ を通る平行線をひく。この線は $m$ とも平行。`,
     `$${AN('a')}$ を $${R('AP')}$ にそって平行移動して $180^\\circ$ 回すと、平行線の上の角に重なる（錯角）。`,
     `$${AN('b')}$ も同じように移すと、平行線の下の角に重なる。<br>$${AN('x')}$ は2つを合わせた角だから $${AN('x=')}${AN('a+')}${AN('b')}$`,
-    `別の考え方：$${R('AP')}$ をのばすと三角形ができる。$${AN('a')}$ を錯角に移すと、$${AN('x')}$ はこの三角形の外角で $${AN('a+')}${AN('b')}$`]
+    `別の考え方：$${R('AP')}$ をのばし、$${AN('a')}$ を錯角に移す。「三角形の外角は、それととなり合わない2つの内角の和」を使っても、$${AN('x=')}${AN('a+')}${AN('b')}$`]
 };
-const MS = { par: [0, 2600, 3000, 4600, 4400], tri: [0, 3000, 2600, 4400, 1600, 1600], bend: [0, 2200, 4200, 4200, 5600] }, only = k => s => s.k === k;
+const MS = { par: [0, 2600, 3000, 4600, 4400], bend: [0, 2200, 4200, 4200, 5600] }, only = k => s => s.k === k;
 const deg = (k, name, min, max, init, on, marks) => ({ key: k, label: `$${AN(name)}$`, name: `角${name}`, min, max, step: 5, init, marks, show: v => `${v}^\\circ`, when: only(on) });
 
 MA.define({
   id: 'j2-parallel-angles', subject: 'J2', unit: '平行と合同',
-  title: '平行線と角・三角形の内角の和',
-  lead: '角を平行移動と半回転で移して重ねる。平行なら同位角と錯角が等しいことから、三角形の内角の和や折れ線の角が分かる。',
+  title: '平行線と角',
+  lead: '角を平行移動と半回転で移して重ねる。平行なら同位角と錯角が等しいことから、折れ線の角が分かる。',
   problem: s => ({
     par: `2直線 $\\ell,\\ m$ に直線 $n$ が交わっている。$${AN('a')}$ と $${AN('b')}$、$${AN('a')}$ と $${AN('c')}$ は等しいといえるか。$\\ell$ と $m$ が平行なときと、そうでないときで答えなさい。`,
-    tri: `$\\triangle${R('ABC')}$ の3つの内角 $${AN('a')},\\ ${AN('b')},\\ ${AN('c')}$ の和は、どんな三角形でも同じになる。そのわけを、平行線の性質を使って説明しなさい。`,
     bend: `平行な2直線 $\\ell,\\ m$ の間に、$${R('P')}$ で折れた線 $${R('APB')}$ がある。図の $${AN('x')}$ を $${AN('a')}$ と $${AN('b')}$ で表しなさい。`
   })[s.k],
-  vary: s => ({ par: '直線 $m$ の傾き（$\\ell$ と平行な向きから、上や下へ $15^\\circ$ まで）', tri: `$${AN('b')}$ と $${AN('c')}$（$${AN('a')}$ は $30^\\circ$ より小さくしない）`, bend: `$${AN('a')}$ と $${AN('b')}$ を $40^\\circ$ から $65^\\circ$ まで` })[s.k],
+  vary: s => ({ par: '直線 $m$ の傾き（$\\ell$ と平行な向きから、上や下へ $15^\\circ$ まで）', bend: `$${AN('a')}$ と $${AN('b')}$ を $40^\\circ$ から $65^\\circ$ まで` })[s.k],
   params: [
-    { key: 'k', type: 'choice', pick: true, label: '問い', init: 'par', options: [['par', '同位角・錯角'], ['tri', '三角形の内角'], ['bend', '折れ線の角']] },
+    { key: 'k', type: 'choice', pick: true, label: '問い', init: 'par', options: [['par', '同位角・錯角'], ['bend', '折れ線の角']] },
     { key: 'st', type: 'step', init: 0, ms: (n, s) => MS[s.k][n], steps: s => STEPS[s.k](s) },
     { key: 'd', label: '$m$ の傾き', name: '直線mの傾き', min: -15, max: 15, step: 5, init: 0, marks: [-15, [0, '平行'], 15], show: v => v ? `${v}^\\circ` : '0^\\circ', when: only('par') },
-    deg('b', 'b', 50, 100, 60, 'tri', [50, 90, 100]), deg('c', 'c', 40, 100, 50, 'tri', [40, 90, 100]),
     deg('a', 'a', 40, 65, 50, 'bend', [40, 50, 60]), deg('e', 'b', 40, 65, 60, 'bend', [40, 50, 60])
   ],
-  normalize: s => s.b + s.c > 180 - M.AMIN ? { c: 180 - M.AMIN - s.b } : {},
   plots: [{ ratio: .8, view, draw, handles: s => { const A = p => M.ang(p);
-    if (s.k === 'tri') { const q = M.tri(s.b, s.c); return [{ x: q.B[0], y: 0, name: '点Bを動かす', move: x => ({ b: A([q.A[0] - x, q.A[1]]) }) }, { x: q.A[0], y: q.A[1], name: '点Aを動かす', move: (x, y) => ({ c: 180 - A([x, Math.max(y, .1)]) }) }]; }
     if (s.k === 'bend') { const q = M.bend(s.a, s.e); return [{ x: q.A[0], y: q.h, name: '点Aを動かす', move: x => ({ a: A([-x, q.h]) }) }, { x: q.B[0], y: -q.h, name: '点Bを動かす', move: x => ({ e: A([-x, q.h]) }) }]; }
     return []; } }],
   readout: s => {
     const v = x => `$${MA.num(x, 0)}^\\circ$`;
     if (s.k === 'par') { if (s.st < 1) return []; const w = M.A0 - M.swing(s.d, hump(s.st, 4)); return [[`$${AN('a')}$`, v(M.A0), COL.a], [`$${AN('b')}$（同位角）`, v(w), COL.b], ...(s.st >= 2 ? [[`$${AN('c')}$（錯角）`, v(w), COL.c]] : [])]; }
-    if (s.k === 'tri') { const a = 180 - s.b - s.c; return s.st < 4 ? [] : [[`$${AN('a+')}${AN('b+')}${AN('c')}$`, `$${a}+${s.b}+${s.c}=180\\,(^\\circ)$`], ...(s.st >= 5 ? [[`外角 $${AN(R('ACD'))}$`, `$${a}+${s.b}=${a + s.b}\\,(^\\circ)$`, COL.x]] : [])]; }
     return s.st < 3 ? [] : [[`$${AN('x')}$`, `$${s.a}+${s.e}=${s.a + s.e}\\,(^\\circ)$`, COL.x]]; },
   cases: s => { if (s.k !== 'par' || s.st < 4) return { groups: [] }; const on = Math.abs(M.swing(s.d, hump(s.st, 4))) < 1e-9; return { groups: [{ title: '$\\ell$ と $m$ の関係', items: [{ when: '平行', then: '同位角も錯角も等しい', on }, { when: '平行でない', then: '同位角も錯角も等しくない', on: !on }] }] }; },
   points: [
     '<b>対頂角</b>は、いつも等しい。',
     `${LM} ならば、<b>同位角</b>は等しく、<b>錯角</b>も等しい。逆に、同位角か錯角が等しければ ${LM}`,
-    '三角形の内角の和は $180^\\circ$。外角は、それととなり合わない2つの内角の和に等しい。',
     '折れ線の角は、折れ目を通る平行線をひいて、錯角に分ける。'
   ],
   exercises: [
     { level: '基本', q: `平行な2直線 $\\ell,\\ m$ に直線 $n$ が交わっている。$\\ell$ と $n$ のつくる角の1つが $72^\\circ$ のとき、その角の同位角、錯角の大きさを求めなさい。また、同位角のとなりにある角の大きさを求めなさい。`, hint: '平行線では、同位角と錯角はそれぞれ等しい。となり合う角は、合わせて一直線になる。',
       a: `<p>${LM} だから、同位角も錯角も $72^\\circ$</p><p>同位角のとなりにある角は $180^\\circ-72^\\circ=108^\\circ$</p>`, show: { k: 'par', st: 3 } },
-    { level: '基本', q: `$\\triangle${R('ABC')}$ で、$\{${AN(R('A'))}=48^\\circ}$、$\{${AN(R('B'))}=75^\\circ}$ である。$${AN(R('C'))}$ の大きさと、頂点 $${R('C')}$ の外角の大きさを求めなさい。`, hint: '外角は、となり合わない2つの内角の和。',
-      a: `<p>$${AN(R('C'))}=180^\\circ-(48^\\circ+75^\\circ)=57^\\circ$</p><p>頂点 $${R('C')}$ の外角は $48^\\circ+75^\\circ=123^\\circ$</p>`, show: { k: 'tri', st: 5 } },
+    { level: '基本', q: `2直線 $\\ell,\\ m$ に直線 $n$ が交わっている。$\\ell$ と $n$ のつくる角の1つは $68^\\circ$ で、その角の同位角のとなりにある角は $112^\\circ$ だった。${LM} といえるか。わけも書きなさい。`, hint: '同位角の大きさを求めて、くらべる。',
+      a: `<p>同位角の大きさは $180^\\circ-112^\\circ=68^\\circ$</p><p>同位角が等しいから、${LM} といえる。</p>`, show: { k: 'par', st: 4 } },
     { level: '標準', q: `平行な2直線 $\\ell,\\ m$ があり、$\\ell$ 上に点 $${R('A')}$ とその右に点 $${R('C')}$、$m$ 上に点 $${R('B')}$ とその右に点 $${R('D')}$ をとる。$\\ell$ と $m$ の間に点 $${R('P')}$ をとると、$\{${AN(R('CAP'))}=38^\\circ}$、$\{${AN(R('APB'))}=95^\\circ}$ になった。$${AN(R('DBP'))}$ の大きさを求めなさい。`, hint: `図をかいて、$${R('P')}$ を通り $\\ell$ に平行な直線をひく。`,
       a: `<p>$${R('P')}$ を通り $\\ell$ に平行な直線をひくと、$${AN(R('APB'))}$ は2つに分かれる。</p><p>錯角は等しいから、$\\ell$ の側の角は $38^\\circ$、$m$ の側の角は $${AN(R('DBP'))}$ と等しい。</p><p>$${AN(R('DBP'))}=95^\\circ-38^\\circ=57^\\circ$</p>`, show: { k: 'bend', st: 3 } },
-    { level: '標準', q: `$${AN(R('A'))}=76^\\circ$ の $\\triangle${R('ABC')}$ で、$${AN(R('B'))}$ の二等分線と $${AN(R('C'))}$ の二等分線の交点を $${R('I')}$ とする。$${AN(R('BIC'))}$ の大きさを求めなさい。`, hint: `$${AN(R('B'))}$ と $${AN(R('C'))}$ は、1つずつは分からなくても、和なら分かる。`,
-      a: `<p>$${AN(R('B'))}+${AN(R('C'))}=180^\\circ-76^\\circ=104^\\circ$</p><p>二等分した角の和は $${AN(R('IBC'))}+${AN(R('ICB'))}=\\dfrac{104^\\circ}{2}=52^\\circ$</p><p>$\\triangle${R('IBC')}$ の内角の和は $180^\\circ$ だから、$${AN(R('BIC'))}=180^\\circ-52^\\circ=128^\\circ$</p>` },
+    { level: '標準', q: `長方形の紙 $${R('ABCD')}$ を、辺 $${R('AD')}$ 上の点 $${R('P')}$ と辺 $${R('BC')}$ 上の点 $${R('Q')}$ を結ぶ線分を折り目として折ると、折った辺 $${R('PD')}$ が辺 $${R('BC')}$ と点 $${R('R')}$ で交わった。折る前の $${AN(R('DPQ'))}$ が $64^\\circ$ のとき、$${AN(R('PRQ'))}$ の大きさを求めなさい。`, hint: `折って重なる角は等しい。$${R('AD')}\\,/\\!/\\,${R('BC')}$ の錯角をさがす。`,
+      a: `<p>折って重なる角は等しいから $${AN(R('RPQ'))}=64^\\circ$</p><p>$${R('APD')}$ は一直線だったから、$${AN(R('APR'))}=180^\\circ-64^\\circ\\times 2=52^\\circ$</p><p>$${R('AD')}\\,/\\!/\\,${R('BC')}$ の錯角だから、$${AN(R('PRQ'))}=${AN(R('APR'))}=52^\\circ$</p>` },
     { level: '発展', q: `平行な2直線 $\\ell,\\ m$ があり、$\\ell$ が上にある。$\\ell$ 上の点 $${R('A')}$ から、間の点 $${R('P')},\\ ${R('Q')}$ を通って $m$ 上の点 $${R('B')}$ まで、右下、左下、右下の順に進む折れ線をかく。$\\ell$ 上で $${R('A')}$ の右に点 $${R('C')}$、$m$ 上で $${R('B')}$ の左に点 $${R('D')}$ をとる。$\{${AN(R('CAP'))}=30^\\circ}$、$\{${AN(R('APQ'))}=75^\\circ}$、$\{${AN(R('PQB'))}=80^\\circ}$ のとき、$${AN(R('DBQ'))}$ の大きさを求めなさい。`, hint: `折れ目が2つあるので、$${R('P')}$ と $${R('Q')}$ のそれぞれを通る平行線をひく。`,
       a: `<p>$${R('P')}$ と $${R('Q')}$ を通り $\\ell$ に平行な直線を、それぞれひく。</p><p>$${AN(R('APQ'))}$ の上の部分は、錯角で $30^\\circ$。下の部分は $75^\\circ-30^\\circ=45^\\circ$</p><p>$${AN(R('PQB'))}$ の上の部分は、錯角で $45^\\circ$。下の部分は $80^\\circ-45^\\circ=35^\\circ$</p><p>$${AN(R('DBQ'))}$ は、この下の部分と錯角だから $35^\\circ$</p>` }
   ],
-  thumb: { k: 'tri', st: 4 }
+  thumb: { k: 'par', st: 3 }
 });
 })();

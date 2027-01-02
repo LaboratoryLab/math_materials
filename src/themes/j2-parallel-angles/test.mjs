@@ -10,7 +10,7 @@ const same = (S, T, msg) => { near(len(sub(S.O, T.O)), 0, 1e-9, msg); arms(S).fo
 /** 角 S の1つ目の辺が点 p、2つ目の辺が点 q の向きで、大きさも座標で測った値と一致するか */
 const along = (S, p, q, msg) => { near(S.w, meas(p, S.O, q), 1e-6, msg); arms(S).forEach((x, i) => { const v = sub([p, q][i], S.O), u = sub(x, S.O); near(cr(u, v) / len(v), 0, 1e-9, msg); assert.ok(dot(u, v) > 0, msg); }); };
 const rg = k => { const p = t.params.find(q => q.key === k); return MA.range(p.min, p.max, p.step); }, init = MA.initState(t), steps = s => MA.stepsOf(t.params.find(p => p.key === 'st'), s);
-const TR = rg('b').flatMap(b => rg('c').map(c => MA.fix(t, { ...init, k: 'tri', b, c }))).map(s => [s.b, s.c]), BD = rg('a').flatMap(a => rg('e').map(e => [a, e]));
+const BD = rg('a').flatMap(a => rg('e').map(e => [a, e]));
 
 test('問い1：∠a を平行移動すると ∠b（同位角）に、さらに半回転すると ∠c（錯角）に重なるのは、平行なときだけ。対頂角はいつも等しい', () => {
   for (const d of MA.range(-15, 15, 1)) {
@@ -30,20 +30,10 @@ test('問い1：結果の欄・説明・場合分けが、座標で測った角�
   }
 });
 test('運ぶ途中：角の大きさは変わらず、頂点はまっすぐ動く。平行移動の間は向きも変わらない', () => {
-  const list = [...[-15, 0, 10].map(d => m.par(d)).map(q => [q.a, q.Q]), ...TR.map(([b, c]) => m.tri(b, c)).flatMap(q => [[q.a, q.C], [q.b, q.C]]), ...BD.map(([a, e]) => m.bend(a, e)).flatMap(q => [[q.a, q.P], [q.b, q.P], [q.a, q.G]])];
+  const list = [...[-15, 0, 10].map(d => m.par(d)).map(q => [q.a, q.Q]), ...BD.map(([a, e]) => m.bend(a, e)).flatMap(q => [[q.a, q.P], [q.b, q.P], [q.a, q.G]])];
   for (const [S, T] of list) for (const x of MA.range(0, 2, .1)) { const K = m.carry(S, T, Math.min(1, x), Math.max(0, x - 1)), A = arms(K), B = arms(S); near(meas(A[0], K.O, A[1]), meas(B[0], S.O, B[1]), 1e-6, '大きさ'); near(cr(sub(K.O, S.O), sub(T, S.O)), 0, 1e-9, '道すじ'); if (x <= 1) A.forEach((p, i) => near(len(sub(sub(p, K.O), sub(B[i], S.O))), 0, 1e-9, '向き')); }
 });
-test('問い2：∠b は ∠ECD に、∠a は ∠ACE に重なり、3つの角ですきまなく一直線になる（全目盛り）', () => {
-  for (const [b, c] of TR) {
-    const q = m.tri(b, c), { A, B, C, D: X } = q, at = `b=${b} c=${c}`, E = [C[0] + A[0] - B[0], C[1] + A[1] - B[1]], a = meas(B, A, C); // E：BA を C まで平行移動
-    near(meas(A, B, C), b, 1e-6, at); near(meas(A, C, B), c, 1e-6, at); assert.ok(a >= 30 - 1e-6, at); near(cr(q.e, sub(E, C)), 0, 1e-9, at);
-    along(q.a, B, C, `a ${at}`); along(q.b, C, A, `b ${at}`); along(q.c, A, B, `c ${at}`);
-    const a1 = m.carry(q.a, C, 1, 1), b1 = m.carry(q.b, C, 1); along(b1, X, E, `∠ECD ${at}`); along(a1, E, A, `∠ACE ${at}`);
-    near(len(sub(arms(b1)[1], arms(a1)[0])), 0, 1e-9, at); near(len(sub(arms(a1)[1], arms(q.c)[0])), 0, 1e-9, at); near(meas(arms(q.c)[1], C, X), 180, 1e-5, '一直線'); near(meas(A, C, X), a + meas(A, B, C), 1e-6, '外角');
-    const R = t.readout({ k: 'tri', b, c, st: 5 }).map(r => r[1].match(/\d+/g).map(Number)); near(R[0][0], a, 1e-6, at); assert.equal(R[0][0] + R[0][1] + R[0][2], R[0][3]); near(R[1][2], meas(A, C, X), 1e-6, at); assert.equal(R[1][0] + R[1][1], R[1][2]);
-  }
-});
-test('問い3：移した2つの角で ∠APB がちょうどうまる。AP をのばした三角形の外角としても同じ（全目盛り）', () => {
+test('問い2：移した2つの角で ∠APB がちょうどうまる。AP をのばした三角形の外角としても同じ（全目盛り）', () => {
   for (const [a, e] of BD) {
     const q = m.bend(a, e), { A, B, P, G } = q, at = `a=${a} b=${e}`, r = X => [X[0] + 1, X[1]], left = [-1, 0], x = meas(A, P, B);
     near(A[1], q.h, 1e-12); near(B[1], -q.h, 1e-12); near(cr(sub(P, A), sub(G, A)), 0, 1e-9, 'G は AP の延長上'); near(G[1], B[1], 1e-9);
@@ -54,14 +44,14 @@ test('問い3：移した2つの角で ∠APB がちょうどうまる。AP を�
   }
 });
 test('図：スライダーの全部の組で、頂点と移した角が枠に入る', () => {
-  const S = [...rg('d').map(d => ({ k: 'par', d })), ...TR.map(([b, c]) => ({ k: 'tri', b, c })), ...BD.map(([a, e]) => ({ k: 'bend', a, e }))];
-  for (const s of S) for (const [w, h] of [[366, 293], [900, 490]]) { const g = new MA.Plot(w, h, { ...t.plots[0].view(s), fs: 15 }), q = s.k === 'par' ? m.par(s.d) : s.k === 'tri' ? m.tri(s.b, s.c) : m.bend(s.a, s.e); [q.A, q.B, q.C, q.D, q.G, q.P, q.Q].filter(Boolean).forEach(p => assert.ok(g.X(p[0]) > 15 && g.X(p[0]) < w - 15 && g.Y(p[1]) > 15 && g.Y(p[1]) < h - 15, JSON.stringify(s))); }
+  const S = [...rg('d').map(d => ({ k: 'par', d })), ...BD.map(([a, e]) => ({ k: 'bend', a, e }))];
+  for (const s of S) for (const [w, h] of [[366, 293], [900, 490]]) { const g = new MA.Plot(w, h, { ...t.plots[0].view(s), fs: 15 }), q = s.k === 'par' ? m.par(s.d) : m.bend(s.a, s.e); [q.A, q.B, q.C, q.D, q.G, q.P, q.Q].filter(Boolean).forEach(p => assert.ok(g.X(p[0]) > 15 && g.X(p[0]) < w - 15 && g.Y(p[1]) > 15 && g.Y(p[1]) < h - 15, JSON.stringify(s))); }
 });
 
 /* 練習：座標の上に図をかいて、角を測る */
 const ray = (p, a, y) => [p[0] + (y - p[1]) / Math.tan(a * D), y]; // p から a° の向きに進んで、高さ y に着く点
 test('練習1 72°、72°、108°', () => { const P = [0, 2], Q = ray(P, 72, 0), low = ray(P, 72, -2), up = [-5, 2]; near(meas(up, P, Q), 72, 1e-9); near(meas([-5, 0], Q, low), 72, 1e-9, '同位角'); near(meas([5, 0], Q, P), 72, 1e-9, '錯角'); near(meas([5, 0], Q, low), 108, 1e-9, 'となり'); });
-test('練習2 57°、123°', () => { const B = [0, 0], A = [Math.cos(75 * D), Math.sin(75 * D)], hit = []; for (let i = 1; i < 4000; i++) { const C = [i / 1000, 0]; if (Math.abs(meas(B, A, C) - 48) < .03) hit.push(C); } assert.ok(hit.length); hit.forEach(C => { near(meas(A, C, B), 57, .05); near(meas(A, C, [C[0] + 1, 0]), 123, .05); }); });
+test('練習2 同位角は 68° で等しく、平行', () => { const P = [0, 2], Q = ray(P, 68, 0), low = ray(P, 68, -2); near(meas([-5, 2], P, Q), 68, 1e-9); const hit = [...MA.range(-20, 20, .5)].filter(d => Math.abs(meas([Q[0] + 9 * Math.cos(d * D), 9 * Math.sin(d * D)], Q, low) - 112) < 1e-6); assert.deepEqual(hit, [0], '112° になるのは、m の傾きが 0° のときだけ'); });
 test('練習3 57°（P の高さを変えても1通り）', () => { for (const y of [.5, 1, 1.6]) { const A = [0, 2], P = ray(A, -38, y), ok = []; for (let i = 1; i < 1800; i++) { const B = ray(P, i / 10, 0); if (Math.abs(meas(A, P, B) - 95) < 1e-6) ok.push(meas([B[0] + 1, 0], B, P)); } assert.equal(ok.length, 1); near(ok[0], 57, 1e-6); } });
-test('練習4 128°（∠B を変えても同じ。内心を辺の長さから求める）', () => { for (const b of [20, 50, 90]) { const B = [0, 0], A = [Math.cos(b * D), Math.sin(b * D)], C = [Math.sin(76 * D) / Math.sin((104 - b) * D), 0], x = len(sub(B, C)), y = len(sub(C, A)), z = len(sub(A, B)), I = [0, 1].map(i => (x * A[i] + y * B[i] + z * C[i]) / (x + y + z)); near(meas(B, A, C), 76, 1e-6); near(meas(B, I, C), 128, 1e-6); } });
+test('練習4 52°（折り目について D を対称に移して測る）', () => { for (const [h, px, w] of [[2, 5, 9], [3, 6, 11]]) { const P = [px, h], Q = ray(P, -64, 0), X = [w, h], u = sub(Q, P), k = 2 * dot(sub(X, P), u) / dot(u, u), F = [P[0] + k * u[0] - (X[0] - P[0]), P[1] + k * u[1] - (X[1] - P[1])]; assert.ok(F[1] < 0, '折った辺 PD は BC をこえる'); const s = h / (h - F[1]), Z = [P[0] + (F[0] - P[0]) * s, 0]; near(meas(X, P, Q), 64, 1e-9); near(meas(Z, P, Q), 64, 1e-6); assert.ok(Z[0] > 0 && Z[0] < Q[0]); near(meas(P, Z, Q), 52, 1e-6); } });
 test('練習5 35°', () => { for (const [y1, y2] of [[2, 1], [2.5, .7]]) { const A = [0, 3], P = ray(A, -30, y1), find = (U, V, w, lo, hi, y) => { let a = lo, b = hi; for (let i = 0; i < 80; i++) { const c = (a + b) / 2; if (meas(U, V, ray(V, c, y)) < w) a = c; else b = c; } return ray(V, a, y); }; const Q = find(A, P, 75, 180.001, 269, y2), B = find(P, Q, 80, 359.999, 271, 0); assert.ok(Q[0] < P[0] && B[0] > Q[0], '右下、左下、右下'); near(meas(A, P, Q), 75, 1e-6); near(meas(P, Q, B), 80, 1e-6); near(meas([B[0] - 1, 0], B, Q), 35, 1e-6); } });

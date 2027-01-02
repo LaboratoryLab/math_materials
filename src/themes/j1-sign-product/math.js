@@ -1,18 +1,19 @@
-/* 負の数×負の数：まっすぐな道を一定の速さで歩く人の、時間と位置。東と、いまより後が正の数 */
+/* 負の数×負の数：どの説明でも使う数だけ。a：かけられる数、b：かける数（整数） */
 MA.math['j1-sign-product'] = (() => {
-  const R = MA.round, SPAN = 3;
-  /** 位置 km。v：1時間に進む道のり（東が正）、t：時間（いまが0） */
-  const pos = (v, t) => R(v * t);
-  /** 段階ごとの「止まる時間」と、もう分かっている時間の範囲 */
-  const STOP = [0, 1, 3, 0, -1, -3, -3], KNOWN = [[0, 0], [0, 1], [0, 3], [0, 3], [-1, 3], [-3, 3], [-3, 3]];
-  /** a から b へ、1時間ごとに少し止まりながら進む。x：0〜1 */
-  const walk = (a, b, x) => { const m = Math.abs(b - a); if (!m || x <= 0) return a; if (x >= 1) return b; const u = x * m, k = Math.floor(u), e = MA.clamp((u - k) / .78, 0, 1); return a + Math.sign(b - a) * (k + e * e * (3 - 2 * e)); };
-  /** 段階 st・選んだ時間 t のときの、いま見ている時間 now と、記録のある範囲 [lo, hi]。from：動きはじめの時間 */
-  const scene = (st, t, from) => {
-    const n = Math.ceil(st - 1e-6), x = n ? MA.clamp(st - n + 1, 0, 1) : 1; if (x > 1 - 1e-6) return { n, x: 1, now: t, lo: Math.min(KNOWN[n][0], t), hi: Math.max(KNOWN[n][1], t) };
-    const a = from ?? STOP[n - 1], now = walk(a, t, x), K = KNOWN[n - 1]; return { n, x, now, lo: Math.min(K[0], a, now), hi: Math.max(K[1], a, now) };
+  const prod = (a, b) => MA.round(a * b);
+  /** 積の符号：0 符号が同じ（正の数）　1 符号がちがう（負の数）　2 どちらかが 0 */
+  const zone = (a, b) => !a || !b ? 2 : (a > 0) === (b > 0) ? 0 : 1;
+  /** 説明の道すじの種類。nn：負×負、pn：正×負、plus：かける数が正の数、a0：かけられる数だけが 0、b0：かける数が 0 */
+  const kind = (a, b) => !b ? 'b0' : !a ? 'a0' : b > 0 ? 'plus' : a < 0 ? 'nn' : 'pn';
+  /** 数の並び：かける数の列 subs（1 ずつへらす）。known：知っているかけ算（かける数が 0 以上）の行の数。zero：0 をかける行。goal：求めたい行 */
+  const rows = b => { const subs = MA.range(Math.min(b, 0), Math.max(b, 2)).reverse(); return { subs, known: subs.filter(m => m >= 0).length, zero: subs.indexOf(0), goal: subs.indexOf(b) }; };
+  /** from から to へ、1つごとに少し止まりながら進む。x：0〜1 */
+  const walk = (from, to, x) => { const m = Math.abs(to - from); if (!m || x <= 0) return from; if (x >= 1) return to; const u = x * m, k = Math.floor(u), e = MA.clamp((u - k) / .78, 0, 1); return from + Math.sign(to - from) * (k + e * e * (3 - 2 * e)); };
+  /** 歩く人：段階 st での、歩く人の速さ w、いま見ている時間 now、見おわった時間の範囲 [lo, hi]。負×負 だけは、前半が東へ歩く人（速さ -a）、後半が西へ歩く人 */
+  const trip = (a, b, st) => {
+    const s = (w, now, lo, hi) => ({ w, now, lo: Math.min(lo, now), hi: Math.max(hi, now) }), x = i => MA.clamp(st - i + 1, 0, 1), n = -b;
+    if (kind(a, b) !== 'nn') return s(a, walk(0, b, x(1)), 0, 0);
+    return st <= 2 ? s(-a, walk(n, b, x(1)), 0, n) : s(a, walk(0, b, x(4)), 0, 0);
   };
-  /** 時間の符号：0 いまより後　1 いま　2 いまより前 */
-  const zone = t => t > 0 ? 0 : t === 0 ? 1 : 2;
-  return { SPAN, STOP, KNOWN, pos, walk, scene, zone };
+  return { prod, zone, kind, rows, walk, trip };
 })();

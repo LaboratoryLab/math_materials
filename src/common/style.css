@@ -132,4 +132,4 @@ main button{position:relative;z-index:1}main button .katex{pointer-events:none}/
 /* 文中の分数が、上下の行やボタンにくっつかないように */
 .pb .katex .katex-base,.scap .katex .katex-base,.explain .katex .katex-base,.q .katex .katex-base,.hb .katex .katex-base{margin-top:.18em;margin-bottom:.18em}
 .problem.free .pb{font-size:1.3rem}.problem.free .cl{display:none}.problem.free .ptext{flex:0 1 auto}
-@media(max-width:899px){.problem.free .pb{font-size:1.15rem}.problem.free .ptext,.problem.free .choice{flex:1 1 100%}.problem.free .choice .seg{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:.3rem}.problem.free .seg button{padding:.15rem .1rem;white-space:nowrap}}
+@media(max-width:899px){.problem.free .pb{font-size:1.15rem}.problem.free .ptext,.problem.free .choice{flex:1 1 100%}.problem.free .choice .seg{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:.3rem}.problem.free .seg button{padding:.15rem .1rem;white-space:nowrap}.problem.free .seg:not(:has(button:nth-child(7))){grid-template-columns:repeat(3,1fr)}}
